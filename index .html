@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 寶寶聖誕許願樹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#05060f;--panel:rgba(14,16,34,.84);--line:rgba(255,255,255,.12);--txt:#eef1ff;--dim:#9aa3c7;--gold:#ffd86b;--pink:#ff5fa2;--mint:#5ff2c9;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  canvas#c.dragging{cursor:grabbing}
+  canvas#c.hovering{cursor:pointer}
+  header{position:fixed;top:0;left:0;right:0;padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:5}
+  header>*{pointer-events:auto}
+  h1{font-size:clamp(20px,3.2vw,30px);font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#ff5fa2,#ffd86b,#5ff2c9,#6bb8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,95,162,.35))}
+  .sub{font-size:13px;color:var(--dim);margin-top:4px}
+  .hleft{min-width:0;flex:1}
+  .titleRow{display:flex;align-items:center;gap:36px;flex-wrap:wrap}
+  .camBtn{font:inherit;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:6px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;transition:background .2s}
+  .camBtn:hover{background:rgba(255,255,255,.14)}
+  .camBtn .cb1{font-size:14px;font-weight:700}
+  .camBtn .cb2{font-size:11px;color:var(--dim)}
+  .camBtn.on{background:linear-gradient(90deg,rgba(255,95,162,.85),rgba(255,154,95,.85));border-color:transparent}
+  .camBtn.on .cb2{color:#fff}
+  .marquee{position:relative;overflow:hidden;width:min(760px,62vw);height:26px;margin-top:6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .marquee .track{position:absolute;left:0;top:0;white-space:nowrap;display:flex;gap:44px;will-change:transform}
+  .marquee .item{font-size:15px;font-weight:700;line-height:26px;text-shadow:0 0 10px currentColor}
+  .marquee .item small{font-weight:400;font-size:12px;opacity:.85;margin-left:6px}
+  @keyframes mqL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes mqR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  #src{position:fixed;inset:0;background:rgba(3,4,12,.6);backdrop-filter:blur(4px);z-index:9;display:none;align-items:center;justify-content:center;padding:16px}
+  #src.show{display:flex}
+  #src .sheet{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(165deg,#1d1838,#101a36);border:1px solid var(--line);border-radius:22px;padding:22px;position:relative}
+  #src h2{font-size:19px;font-weight:900;margin-bottom:4px}
+  #src .sec{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+  #src .sec h4{font-size:15px;margin-bottom:6px}
+  #src .sec h4 a{color:var(--gold);text-decoration:none}
+  #src .li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}
+  #src .li a{color:#8fd3ff;text-decoration:none;font-size:13px;white-space:nowrap}
+  #src .li .k{color:var(--dim);font-size:12px;margin-right:6px}
+  #srcBtn{font:inherit;font-size:12px;color:#8a93c0;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  #srcBtn:hover{color:#fff}
+  .stats{font-size:13px;color:var(--dim);text-align:right;line-height:1.7}
+  .stats b{color:var(--gold);font-size:20px}
+  .stats i{font-style:normal;color:#bfe6ff}
+  .toolbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);padding:8px;border-radius:999px;z-index:5;max-width:calc(100vw - 20px);overflow-x:auto}
+  .toolbar button,.toolbar input{font:inherit;font-size:14px;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:8px 14px;outline:none}
+  .toolbar button{cursor:pointer;white-space:nowrap;transition:background .2s}
+  .toolbar button:hover{background:rgba(255,255,255,.14)}
+  .toolbar button.on{background:linear-gradient(90deg,#ff5fa2,#ff9a5f);border-color:transparent}
+  .toolbar input{width:min(200px,36vw)}
+  .toolbar input::placeholder{color:#6f78a0}
+  #legend{display:none;position:fixed;left:14px;top:150px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:14px;padding:10px;z-index:5;max-height:calc(100vh - 190px);overflow:auto;width:228px;font-size:13px}
+  #legend h3{font-size:12px;color:var(--dim);font-weight:700;margin:8px 4px 6px;letter-spacing:.06em}
+  #legend h3:first-child{margin-top:2px}
+  .camp{display:flex;align-items:center;gap:6px;margin:10px 4px 4px;font-weight:700;font-size:13px;color:#fff;cursor:pointer;user-select:none}
+  .camp em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px;margin-left:auto}
+  .org{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;border-radius:8px;cursor:pointer;user-select:none}
+  .org:hover,.camp:hover{background:rgba(255,255,255,.07)}
+  .off{opacity:.35}
+  .org i,.camp i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+  .org span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .org em{font-style:normal;color:var(--dim);font-size:12px}
+  .flakeRow{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}
+  .flakeRow:hover{background:rgba(255,255,255,.07)}
+  .flakeRow b{color:#bfe6ff;font-weight:700;margin-left:auto;font-size:12px}
+  #legend.open{display:block}
+  #tip{position:fixed;pointer-events:none;background:rgba(10,12,28,.92);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:13px;z-index:6;opacity:0;transition:opacity .12s;white-space:nowrap}
+  .panel{position:fixed;right:16px;top:50%;transform:translate(130%,-50%);width:min(350px,calc(100vw - 32px));max-height:calc(100vh - 140px);overflow:auto;background:linear-gradient(160deg,rgba(30,18,46,.96),rgba(12,16,36,.96));border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:22px;z-index:7;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .panel.show{transform:translate(0,-50%)}
+  .panel .close{position:absolute;top:10px;right:14px;background:none;border:none;color:var(--dim);font-size:24px;cursor:pointer}
+  .panel .id{font-family:ui-monospace,monospace;font-size:12px;color:var(--dim);letter-spacing:.06em}
+  .panel .bulb{width:54px;height:54px;border-radius:50%;margin:10px 0 12px;box-shadow:0 0 30px currentColor,inset -8px -10px 18px rgba(0,0,0,.35),inset 6px 6px 14px rgba(255,255,255,.5)}
+  .panel .wish-label{font-size:12px;color:var(--dim)}
+  .panel .gift{font-size:26px;font-weight:900;margin:2px 0 12px;line-height:1.25}
+  .panel .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+  .panel .row span:first-child{color:var(--dim);flex:none}
+  .panel .row span:last-child{text-align:right}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid}
+  .badge.done{background:rgba(95,242,201,.15);color:#5ff2c9;border-color:rgba(95,242,201,.35)}
+  .badge.open{background:rgba(255,216,107,.15);color:#ffd86b;border-color:rgba(255,216,107,.4)}
+  .panel a.cta{display:block;text-align:center;margin-top:16px;padding:10px;border-radius:12px;background:linear-gradient(90deg,#ff5fa2,#ff9a5f);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+  .panel .nav{display:flex;gap:8px;margin-top:10px}
+  .panel .nav button{flex:1;font:inherit;font-size:13px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);cursor:pointer}
+  .flakeIcon{font-size:44px;line-height:1;margin:8px 0 6px;filter:drop-shadow(0 0 14px #8fd3ff)}
+  .bigNum{font-size:40px;font-weight:900;color:#bfe6ff}
+  .note{font-size:13px;color:var(--dim);line-height:1.6;margin-top:10px}
+  /* guestbook */
+  #gb{position:fixed;inset:0;background:rgba(3,4,12,.6);backdrop-filter:blur(4px);z-index:9;display:none;align-items:center;justify-content:center;padding:16px}
+  #gb.show{display:flex}
+  #gb .sheet{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(165deg,#2a1838,#121a3a);border:1px solid rgba(255,216,107,.35);border-radius:22px;padding:22px;position:relative;box-shadow:0 0 60px rgba(255,216,107,.18)}
+  #gb h2{font-size:20px;font-weight:900;color:var(--gold);display:flex;align-items:center;gap:8px}
+  #gb .dim{color:var(--dim);font-size:13px;line-height:1.6;margin:6px 0 14px}
+  #gb input,#gb textarea{width:100%;font:inherit;font-size:15px;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;margin-bottom:8px}
+  #gb textarea{height:78px;resize:none}
+  #gb input:focus,#gb textarea:focus{border-color:rgba(255,216,107,.6)}
+  #gb .frow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #gb .frow span{font-size:12px;color:var(--dim)}
+  #gb button.send{font:inherit;font-weight:700;font-size:14px;color:#2a1838;background:linear-gradient(90deg,#ffd86b,#ffb36b);border:none;border-radius:999px;padding:9px 18px;cursor:pointer}
+  #gb button.send:disabled{opacity:.5;cursor:default}
+  #gbErr{font-size:13px;color:#ff8fa8;min-height:18px;margin-top:6px}
+  #gbList{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  .bl{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:8px;position:relative}
+  .bl p{font-size:15px;line-height:1.5;word-break:break-word}
+  .bl small{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+  .bl .del{position:absolute;right:8px;top:8px;background:none;border:none;color:#ff8fa8;cursor:pointer;font-size:13px}
+  /* camera */
+  #camVideo{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+  #toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:rgba(20,22,44,.95);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:10;max-width:min(520px,calc(100vw - 32px));line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s}
+  #toast.show{opacity:1}
+  #storm{position:fixed;left:50%;top:84px;transform:translateX(-50%);font-size:13px;color:#bfe6ff;letter-spacing:.2em;z-index:4;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 10px #6bb8ff}
+  .hint{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);font-size:12px;color:#6f78a0;z-index:4;white-space:nowrap}
+  footer{position:fixed;right:14px;bottom:22px;z-index:5}
+  @media (max-width:820px){
+    #legend{top:auto;bottom:76px;left:10px;right:10px;width:auto;max-height:46vh}
+    .marquee{width:calc(100vw - 40px)}
+    .titleRow{gap:14px}
+    .stats{display:none}
+    footer{bottom:auto;top:12px;right:10px}
+    .hint{display:none}
+    .panel{top:auto;bottom:76px;transform:translateY(150%);right:10px;max-height:60vh}
+    .panel.show{transform:translateY(0)}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+  <div class="hleft">
+    <div class="titleRow">
+      <h1>2026 寶寶聖誕許願樹</h1>
+      <button id="camBtn" class="camBtn" title="用手勢控制聖誕樹"><span class="cb1">📷 手勢控制</span><span class="cb2" id="camStat">點擊開啟・需允許鏡頭</span></button>
+    </div>
+    <div class="sub">每一顆燈泡都是一個孩子的心願・雪花是還在等待的孩子・點樹頂的星星寫下你的祝福</div>
+    <div class="marquee" id="mq1"><div class="track"></div></div>
+    <div class="marquee" id="mq2"><div class="track"></div></div>
+  </div>
+  <div class="stats"><b id="nTotal">0</b> 張許願卡・<span id="nOrg">0</span> 個機構<br><i>❄ <span id="nWait">0</span> 個孩子在雪花活動裡等待</i></div>
+</header>
+<div id="legend"></div>
+<div id="tip"></div>
+<div id="storm">— 暴 風 旋 轉 —</div>
+<div id="toast"></div>
+
+<div id="card" class="panel">
+  <button class="close" aria-label="關閉">×</button>
+  <div class="id" id="cId"></div>
+  <div class="bulb" id="cBulb"></div>
+  <div class="wish-label" id="cWho"></div>
+  <div class="gift" id="cGift"></div>
+  <div class="row"><span>活動</span><span id="cCamp"></span></div>
+  <div class="row"><span>機構</span><span id="cOrg"></span></div>
+  <div class="row"><span>狀態</span><span id="cStatus"></span></div>
+  <a class="cta" id="cLink" href="#" target="_blank" rel="noopener"></a>
+  <div class="nav"><button id="prev">← 上一張</button><button id="rand">🎲 隨機</button><button id="next">下一張 →</button></div>
+</div>
+
+<div id="flake" class="panel">
+  <button class="close" aria-label="關閉">×</button>
+  <div class="flakeIcon">❄</div>
+  <div class="id">活動雪花・網路上沒有逐張的許願卡</div>
+  <div class="gift" id="fName" style="margin-top:6px"></div>
+  <div><span class="bigNum" id="fCount"></span> <span style="color:var(--dim)">個孩子的心願</span></div>
+  <div class="row" style="margin-top:10px"><span>主辦</span><span id="fHost"></span></div>
+  <div class="row"><span>受助孩子</span><span id="fOrg"></span></div>
+  <div class="row"><span>怎麼認領</span><span id="fHow"></span></div>
+  <a class="cta" id="fLink" href="#" target="_blank" rel="noopener">看活動報導與認領方式 →</a>
+</div>
+
+<div id="gb">
+  <div class="sheet">
+    <button class="close" aria-label="關閉" style="position:absolute;top:10px;right:14px;background:none;border:none;color:var(--dim);font-size:24px;cursor:pointer">×</button>
+    <h2>⭐ 星星心願卡</h2>
+    <div class="dim">寫一句話給全台灣等待禮物的孩子。你的祝福會出現在標題下方的七彩跑馬燈。每個人一則，之後可以改。<br>為了防止詐騙，祝福裡不能有網址、電話、LINE、帳號或金錢相關字詞。</div>
+    <form id="gbForm" autocomplete="off">
+      <div style="display:flex;gap:8px"><input id="gbName" maxlength="10" placeholder="署名（最多 10 字）" style="flex:1"><input id="gbAge" type="number" inputmode="numeric" min="1" max="120" placeholder="年齡（歲）" style="width:120px"></div>
+      <textarea id="gbMsg" maxlength="40" placeholder="寫一句祝福給孩子們（最多 40 字）"></textarea>
+      <div class="frow"><span id="gbCount">0 / 40</span><button class="send" id="gbSend" type="submit">掛上星星 ✨</button></div>
+      <div id="gbErr"></div>
+    </form>
+    <div id="gbList"></div>
+  </div>
+</div>
+
+<video id="camVideo" playsinline muted></video>
+
+<div id="src">
+  <div class="sheet">
+    <button class="close" aria-label="關閉" style="position:absolute;top:10px;right:14px;background:none;border:none;color:var(--dim);font-size:24px;cursor:pointer">×</button>
+    <h2>資料來源</h2>
+    <div style="color:var(--dim);font-size:13px;line-height:1.6">這棵樹上所有活動與機構。活動連結都是主辦單位官網或報導；安置機構的「搜尋官網」會開 Google 搜尋，請以搜尋結果裡的官方網站為準。2026/11/25 整理。</div>
+    <div id="srcList"></div>
+  </div>
+</div>
+
+<div class="hint">拖曳或滑動旋轉・甩得很快會起暴風、散開・滾輪縮放・點燈泡看心願・點雪花看活動・點星星寫祝福</div>
+<div class="toolbar">
+  <button id="legendToggle">☰ 分類</button>
+  <input id="q" type="search" placeholder="搜尋暱稱、禮物、機構…">
+  <button id="starBtn" title="寫祝福">⭐ 祝福</button>
+</div>
+<footer><button id="srcBtn">資料來源</button></footer>
+
+<script id="hb" type="text/plain">
+AA0001 慈懷基金會-江江-迪士尼長褲
+AA0002 慈懷基金會-小佳-刷毛外套
+AA0003 慈懷基金會-羊羊-刷毛外套
+AA0004 慈懷基金會-皓-陀螺發射器
+AA0005 慈懷基金會-小禾-造型斗篷
+AA0006 慈懷基金會-小允-陀螺發射器
+AA0007 慈懷基金會-侑侑-長褲
+AA0008 慈懷基金會-嵐嵐-兒童手寫板
+AA0009 慈懷基金會-倫倫-露營車
+AA0010 慈懷基金會-恩恩-水壺
+AB0027 張老師團家-勳勳-衣服
+AB0028 張老師團家-小宇-禮物組合
+AB0029 張老師團家-dudu-防曬運動帽
+AB0030 張老師團家-小赫-禮物組合
+AB0031 張老師團家-翔翔-零食
+AB0032 張老師團家-大龍-書籍
+AB0033 張老師團家-柏軒-禮物組合
+AB0034 張老師團家-鬼鬼-禮物組合
+AC0035 花蓮希望-阿瑄-腮紅
+AC0036 花蓮希望-小貞-短袖襯衫
+AC0037 花蓮希望-嵐嵐-氣墊粉餅
+AC0038 花蓮希望-汝汝-牛仔褲
+AC0039 花蓮希望-阿珊-心經
+AC0040 花蓮希望-錒君-後背包
+AC0041 花蓮希望-沛蓁-氣墊粉餅
+AD0042 天城團家-葉葉-玩具
+AD0043 天城團家-小雨-手敲鈴鐺
+AD0044 天城團家-琦琦-禮物組合
+AD0045 天城團家-小栩-益智玩具
+AF0077 花蓮原少兒家-糖米-NIKE襪子
+AF0078 花蓮原少兒家-小臣-彈蓋水瓶
+AF0079 花蓮原少兒家-小倢-慢跑鞋
+AF0080 花蓮原少兒家-小皓-足球
+AF0081 花蓮原少兒家-小若-慢跑鞋
+AF0082 花蓮原少兒家-小黑-休閒布鞋
+AF0083 花蓮原少兒家-狄哥-戰鬥陀螺
+AF0084 花蓮原少兒家-烏餅-牛仔長褲
+AF0085 花蓮原少兒家-小威-足球
+AF0086 花蓮原少兒家-小萓-筆盒
+AF0087 花蓮原少兒家-小愷-匹克球拍組
+AF0088 花蓮原少兒家-小晨-戰鬥陀螺
+AF0089 花蓮原少兒家-小民-牛仔短褲
+AF0090 花蓮原少兒家-小翼-涼被
+AF0091 花蓮原少兒家-保溫-慢跑鞋
+AF0092 花蓮原少兒家-小峻-運動鞋
+AF0093 花蓮原少兒家-咪亞-拼豆
+AF0094 花蓮原少兒家-大樂-足球
+AF0095 花蓮原少兒家-曜曜-足球
+AF0096 花蓮原少兒家-短短-馬克筆
+AF0097 花蓮原少兒家-阿軒-戰鬥陀螺
+AF0098 花蓮原少兒家-阿心-拼豆
+AF0099 花蓮原少兒家-小熏-自動摺疊傘
+AF0100 花蓮原少兒家-妡妡-筆袋
+AF0101 花蓮原少兒家-阿祈-慢跑鞋
+AF0102 花蓮原少兒家-ㄚ辰-足球
+AF0103 花蓮原少兒家-小欣-健走鞋
+AF0104 花蓮原少兒家-小樂-足球
+AF0105 花蓮原少兒家-西江-運動鞋
+AF0106 花蓮原少兒家-小羽-小夜燈
+AF0107 花蓮原少兒家-小Masa-塗鴉紙捲
+AF0108 花蓮原少兒家-小芊-自動折疊傘
+AF0109 花蓮原少兒家-小妍-玩具
+AG0112 聖方濟兒少中心-金金-藍芽耳機
+AG0113 聖方濟兒少中心-承承-寶可夢公仔
+AG0114 聖方濟兒少中心-小文-寶可夢公仔
+AG0115 聖方濟兒少中心-阿潘-寶可夢公仔
+AG0116 聖方濟兒少中心-阿信-寶可夢公仔
+AG0117 聖方濟兒少中心-小綸-寶可夢公仔
+AG1043 聖方濟兒少中心-阿偉-無線滑鼠
+AI0136 藍天家園-大杜-書籍
+AI0137 藍天家園-皓皓-平口褲
+AI0138 藍天家園-小陳-羽絨外套
+AI0139 藍天家園-弘哥-nike襪子
+AI0140 藍天家園-小龍-收納盒
+AI0141 藍天家園-小崴-靜音鬧鐘
+AI0142 藍天家園-小穎-運動毛巾
+AI0143 藍天家園-小葛-冷水壺
+AI0144 藍天家園-小銘-平口褲
+AI0145 藍天家園-阿濱-書籍
+AI0146 藍天家園-小傑-籃球
+AI0147 藍天家園-小江江-黑色中筒襪
+AI0148 藍天家園-小潘-籃球
+AI0149 藍天家園-阿柏-靜音鬧鐘
+AI0150 藍天家園-阿福-毛巾
+AI0152 藍天家園-大葛-耳環
+AI0153 藍天家園-小蘇-冷水壺
+AI0154 藍天家園-阿勇-籃球
+AI0155 藍天家園-小杜-書籍
+AI0156 藍天家園-恩恩-筆電包
+AI0157 藍天家園-貴貴-盲盒
+AJ0160 聖方濟育幼院-Yoyo-收納箱
+AJ0161 聖方濟育幼院-Anan-迷你四驅車
+AJ0162 聖方濟育幼院-Jenny-T恤
+AJ0163 聖方濟育幼院-Bella-公仔
+AJ0164 聖方濟育幼院-Eason-跑步緊身褲
+AJ0165 聖方濟育幼院-Neil-藍芽耳機
+AJ0166 聖方濟育幼院-Yuki-收納包
+AJ0167 聖方濟育幼院-Zoe-色鉛筆
+AJ0168 聖方濟育幼院-Kao-藍芽耳機
+AJ0169 聖方濟育幼院-Jun-小汽車
+AK0170 愛慈基金會-小愛-外套
+AK0171 愛慈基金會-小信-吊帶褲
+AK0172 愛慈基金會-小望-吊帶褲
+AK0173 愛慈基金會-小光-連身衣
+AK0174 愛慈基金會-小安-連身衣
+AK0175 愛慈基金會-小樂-連身衣
+AK0176 愛慈基金會-小福-連身衣
+AK0177 愛慈基金會-小牧-連身衣
+AK0178 愛慈基金會-小希-連身衣
+AK0179 愛慈基金會-大晨-衣服
+AK0180 愛慈基金會-大虹-衣服
+AK0181 愛慈基金會-大承-衣服
+AK0182 愛慈基金會-大守-衣服
+AK0183 愛慈基金會-大亞-襪子
+AK0184 愛慈基金會-大欣-衣服
+AK0185 愛慈基金會-大參-衣服
+AK0186 愛慈基金會-大竹-衣服
+AK0187 愛慈基金會-大佑-衣服
+AK0188 愛慈基金會-大季-衣服
+AK0189 愛慈基金會-大祈-衣服
+AK0190 愛慈基金會-大泉-衣服
+AL0191 徐月蘭基金會-F2-寶可夢拖鞋
+AL0192 徐月蘭基金會-黑棠-益智拼豆
+AL0193 徐月蘭基金會-小帆-戰鬥陀螺
+AL0194 徐月蘭基金會-小德-運動鞋
+AL0195 徐月蘭基金會-小廷-樂高
+AL0196 徐月蘭基金會-黑貓警長-禮物組合
+AL0197 徐月蘭基金會-孤爪研磨-卡牌
+AL0198 徐月蘭基金會-臘筆小新-禮物組合
+AL0199 徐月蘭基金會-嚕嚕-禮物組合
+AL0200 徐月蘭基金會-Ted-行動電源
+AL0201 徐月蘭基金會-徐小蘭-好禮即享券
+AL0202 徐月蘭基金會-阿絲-雙人羽球拍
+AL0204 徐月蘭基金會-F4-寶可夢拖鞋
+AL0205 徐月蘭基金會-睿睿-玩具
+AL0206 徐月蘭基金會-林-樂高
+AL0207 徐月蘭基金會-F3-拖鞋
+AL0208 徐月蘭基金會-F1-寶可夢拖鞋
+AM0209 兒家協會-小愛-桌遊
+AM0210 兒家協會-小潔-衣服
+AM0211 兒家協會-皓皓-連帽外套
+AM0212 兒家協會-佑佑-連帽外套
+AM0213 兒家協會-阿寶-玩具
+AM0214 兒家協會-庭庭-連帽外套
+AM0215 兒家協會-冠冠-玩具
+AM0216 兒家協會-璇璇-禮物組合
+AM0217 兒家協會-小瑋-禮物組合
+AM0218 兒家協會-如如-翻翻書
+AM0219 兒家協會-小修-連帽外套
+AM0220 兒家協會-阿嘉-連帽外套
+AM0221 兒家協會-恩恩-連帽外套
+AM0222 兒家協會-蘇蘇-疊疊樂
+AM0223 兒家協會-喜喜-連帽外套
+AM0224 兒家協會-小羽-連帽外套
+AM0225 兒家協會-念念-書籍
+AM0226 兒家協會-星星-點讀書
+AM0227 兒家協會-阿峰-軌道列車
+AM0228 兒家協會-小穎-玩具
+AM0229 兒家協會-馨馨-玩具
+AM0230 兒家協會-小皓-衣服
+AM0231 兒家協會-安安-連帽外套
+AM0232 兒家協會-嵐嵐-玩具
+AM0233 兒家協會-小宇-玩具
+AM0234 兒家協會-葳葳-疊疊樂
+AM0235 兒家協會-嘉嘉-連帽外套
+AM0236 兒家協會-妍妍-連帽外套
+AM0237 兒家協會-暄暄-有聲書
+AM0238 兒家協會-月月-積木
+AM0239 兒家協會-小雨-有聲書
+AM0240 兒家協會-展展-玩具
+AM0241 兒家協會-阿凱-禮物組合
+AM0242 兒家協會-小芬-書籍
+AM0243 兒家協會-呈呈-連帽外套
+AM0244 兒家協會-涵涵-刷毛外套
+AM0245 兒家協會-睿睿-衣服
+AM0246 兒家協會-柔柔-連帽外套
+AM0247 兒家協會-書書-連帽外套
+AM0248 兒家協會-小彥-連帽外套
+AN0249 育德兒童之家-彤彤-水壺
+AN0250 育德兒童之家-喬喬-水壺
+AN0251 育德兒童之家-祐祐-有聲書
+AN0252 育德兒童之家-BOBO-水壺
+AN0253 育德兒童之家-鴻鴻-水壺
+AN0254 育德兒童之家-楷楷-水壺
+AN0255 育德兒童之家-甫甫-鋪綿背心
+AN0256 育德兒童之家-小壇-鋪綿背心
+AN0257 育德兒童之家-佑佑-鋪綿背心
+AN0258 育德兒童之家-彥彥-鋪綿背心
+AN0259 育德兒童之家-霏霏-鋪綿背心
+AN0260 育德兒童之家-蓓蓓-立領背心
+AN0261 育德兒童之家-佳佳-立領背心
+AN0262 育德兒童之家-茜茜-立領背心
+AN0263 育德兒童之家-宣宣-立領背心
+AN0264 育德兒童之家-夏夏-公仔
+AN0265 育德兒童之家-如如-玩具
+AN0266 育德兒童之家-萍萍-玩具
+AN0267 育德兒童之家-郭郭-桌遊
+AN0268 育德兒童之家-朱朱-兒童手錶
+AN0269 育德兒童之家-小政-寶可夢卡牌
+AO0270 關愛基金會(淡水)-林小朋友-絨毛娃娃
+AO0271 關愛基金會(淡水)-蔡-電競耳麥
+AO0272 關愛基金會(淡水)-阿莫-項鍊
+AO0273 關愛基金會(淡水)-小翰-圓領衫
+AO0274 關愛基金會(淡水)-張小祐-小說
+AO0275 關愛基金會(淡水)-小穎-藍芽耳機
+AO0276 關愛基金會(淡水)-小凱-姆指琴
+AO0277 關愛基金會(淡水)-阿宏-腕帶
+AO0278 關愛基金會(淡水)-葡萄-娃娃
+AO0628 關愛基金會(淡水)-左弦-刷毛帽T
+AO1048 關愛基金會(淡水)-刨冰-卡牌遊戲
+AP0279 凱歌園少年中途之家-小文文-MP4
+AP0280 凱歌園少年中途之家-小宇-7-11禮券
+AP0281 凱歌園少年中途之家-小賴-玩具跑車
+AP0282 凱歌園少年中途之家-俊哥-7-11禮券
+AP0283 凱歌園少年中途之家-小陳-耳罩式耳機
+AP0284 凱歌園少年中途之家-石頭-耳罩式耳機
+AP0285 凱歌園少年中途之家-小鴻-7-11禮券
+AP0286 凱歌園少年中途之家-小希-7-11禮券
+AP0287 凱歌園少年中途之家-小楊-7-11禮券
+AQ0289 台北兒童福利中心-小蓉-馬克筆
+AQ0290 台北兒童福利中心-小妍-馬克筆
+AQ0291 台北兒童福利中心-小俊-漫畫
+AQ0292 台北兒童福利中心-小豪-慢跑鞋
+AQ0293 台北兒童福利中心-小諺-手錶
+AQ0294 台北兒童福利中心-小佑-水壺
+AQ0295 台北兒童福利中心-小瑋-玩具
+AQ0296 台北兒童福利中心-小耀-慢跑鞋
+AQ0297 台北兒童福利中心-小凱-籃球
+AQ0298 台北兒童福利中心-小雲-樂高
+AQ0299 台北兒童福利中心-小宜-慢跑鞋
+AQ0300 台北兒童福利中心-小綾-彩色筆
+AQ0301 台北兒童福利中心-小汝-電子錶
+AQ0302 台北兒童福利中心-小彤-健走鞋
+AQ0303 台北兒童福利中心-小芝-慢跑鞋
+AQ0304 台北兒童福利中心-小瀞-運動用品
+AQ0305 台北兒童福利中心-小天-書包
+AQ0306 台北兒童福利中心-小蕎-禮物組合
+AQ0307 台北兒童福利中心-小妤-慢跑鞋
+AQ0308 台北兒童福利中心-小燕-書包
+AR0110 關愛基金會-保佑-T恤
+AR0111 關愛基金會-漢堡-玩具車
+AR0203 關愛基金會-優優-兒童手錶
+AR0309 關愛基金會-之之-禮券
+AR0310 關愛基金會-旺旺-禮券
+AR0311 關愛基金會-陳錩-連帽外套
+AR0312 關愛基金會-陳蓁-藍牙耳機
+AR0313 關愛基金會-劉君-拼豆全套組
+AR0314 關愛基金會-劉澄-貓咪抱枕
+AR0315 關愛基金會-吳德-電動水槍
+AR0316 關愛基金會-仁仁-書包
+AR0317 關愛基金會-可艾莎-書包
+AR0318 關愛基金會-可壯-書包
+AR0319 關愛基金會-可得-滑板車
+AR0320 關愛基金會-馬音音-書包
+AR0321 關愛基金會-陳O利-夜燈
+AR0322 關愛基金會-家家-足球鞋
+AR0323 關愛基金會-菲菲-健走鞋
+AR0324 關愛基金會-菲弟-健走鞋
+AR0325 關愛基金會-新生-運動鞋
+AR0326 關愛基金會-新光-運動鞋
+AR0327 關愛基金會-心疼-書包
+AR0328 關愛基金會-竹北-玩具手槍
+AR0329 關愛基金會-盼盼-連帽衫
+AR0330 關愛基金會-斯斯-兒童相機
+AR0331 關愛基金會-護士-健走鞋
+AR0332 關愛基金會-OBI-兒童相機
+AR0333 關愛基金會-咖啡-健走鞋
+AR0334 關愛基金會-梳子-玩具手槍
+AR0335 關愛基金會-火鍋-書包
+AR0336 關愛基金會-小寶-滑板車
+AR0337 關愛基金會-小東-手錶
+AR0338 關愛基金會-小佑-書包
+AR0339 關愛基金會-陳O銘-水壺
+AR0340 關愛基金會-醫生-手錶
+AR0341 關愛基金會-醫美-兒童相機
+AR0342 關愛基金會-袋子-遙控車
+AR0343 關愛基金會-甘蔗-書包
+AR0344 關愛基金會-阿令-手錶
+AR0345 關愛基金會-豆芽-手錶
+AR0346 關愛基金會-火車站-書包
+AR0347 關愛基金會-小可-健走鞋
+AR0348 關愛基金會-薇薇-書包
+AR0349 關愛基金會-阿燦-遙控車
+AR0350 關愛基金會-跑車-手錶
+AR0351 關愛基金會-麻雀-滑板車
+AR0352 關愛基金會-讚讚-立體拼圖
+AR0353 關愛基金會-拉拉-外套
+AR0354 關愛基金會-小柔-書包
+AR0355 關愛基金會-HAPPY-書包
+AR0356 關愛基金會-新莊-遙控車
+AR0357 關愛基金會-催生-戰鬥陀螺
+AR0358 關愛基金會-泰康-手錶
+AR0359 關愛基金會-泰明-手錶
+AR0360 關愛基金會-豆豆-書包
+AR0361 關愛基金會-禮物-健走鞋
+AR0362 關愛基金會-糯米-兒童相機
+AR0363 關愛基金會-大方-滑板車
+AR0364 關愛基金會-環保-手錶
+AR0365 關愛基金會-芭樂-玩具車
+AR0366 關愛基金會-浩浩-遙控車
+AR0367 關愛基金會-海豚-健走鞋
+AR0368 關愛基金會-明明-遙控車
+AR0369 關愛基金會-海軍-手錶
+AR0370 關愛基金會-空軍-遙控車
+AR0371 關愛基金會-秀秀-牛仔吊帶裙
+AR0372 關愛基金會-小鋼-小汽車模型
+AR0373 關愛基金會-小琴-連帽外套
+AR0374 關愛基金會-杜拜-遙控車
+AR0375 關愛基金會-大安-遙控車
+AR0376 關愛基金會-公子-遙控車
+AR0377 關愛基金會-茉莉-小熊娃娃
+AR0378 關愛基金會-歡歡-連帽外套
+AR0379 關愛基金會-糖糖-手錶
+AR0380 關愛基金會-蕾蕾-美樂蒂娃娃
+AR0381 關愛基金會-千金-書包
+AR0382 關愛基金會-護佑-外套
+AR0383 關愛基金會-彤彤-音樂書
+AR0384 關愛基金會-黃金-連帽外套
+AR0385 關愛基金會-CELINE-連帽外套
+AR0386 關愛基金會-LADY-連帽外套
+AR0387 關愛基金會-千千-造型斗篷
+AR0388 關愛基金會-地震-玩具車
+AR0389 關愛基金會-IBRAM-遙控車
+AR0390 關愛基金會-飛機-遙控車
+AR0391 關愛基金會-勇氣-遙控車
+AR0392 關愛基金會-隆隆-遙控車
+AR0393 關愛基金會-阿力-玩具車
+AR0394 關愛基金會-地球-玩具車
+AR0395 關愛基金會-寶庫-滑板車
+AR0396 關愛基金會-得得-外套
+AR0397 關愛基金會-滿足-衣服
+AR0398 關愛基金會-阿優-衣服
+AR0399 關愛基金會-苗苗-音樂書
+AR0400 關愛基金會-晨晨-洋裝
+AR0401 關愛基金會-萬華-外套
+AR0402 關愛基金會-滷蛋-外套
+AR0403 關愛基金會-小淼-外套
+AR0404 關愛基金會-陳彤-水壺
+AR0405 關愛基金會-官官-回力車
+AR0406 關愛基金會-淨淨-發聲玩具
+AR0407 關愛基金會-李浩-水壺
+AR0408 關愛基金會-李柔-水壺
+AR1061 關愛基金會-權權-外套
+AR1062 關愛基金會-雙雙-有聲書
+AR1063 關愛基金會-巧虎-玩具車
+AR1064 關愛基金會-小麥-外套
+AR1065 關愛基金會-芒芒-發聲玩具
+AR1066 關愛基金會-瓦利-衣服
+AR1067 關愛基金會-SWEETY-音樂書
+AR1068 關愛基金會-水蜜桃-洋裝
+AR1069 關愛基金會-兔寶寶-外套
+AR1070 關愛基金會-TIGER-外套
+AR1071 關愛基金會-NALA-手搖鈴
+AR1072 關愛基金會-麻將-連身衣
+AR1073 關愛基金會-小輝-玩具車
+AR1074 關愛基金會-HONEY-發聲玩具
+AR1075 關愛基金會-希拉-發聲玩具
+AS0409 愛在家園-小臻-收銀機玩具
+AS0410 愛在家園-大頭-樂高
+AS0411 愛在家園-依依-玩具
+AS0412 愛在家園-小瑜-玩具
+AS0413 愛在家園-小齡-水壺
+AS0414 愛在家園-小音-水壺
+AS0415 愛在家園-美美-玩具
+AS0416 愛在家園-希希-玩具
+AS0417 愛在家園-仔仔-有聲書
+AS0418 愛在家園-豆豆-玩具
+AS0419 愛在家園-霓霓-外套
+AS0420 愛在家園-玲玲-玩具
+AS0421 愛在家園-念念-磁力積木片
+AS0422 愛在家園-CC-消防車
+AS0423 愛在家園-桐桐-樂高
+AS0424 愛在家園-承承-玩具
+AS0425 愛在家園-恩恩-玩具
+AS0426 愛在家園-布丁-洗澡玩具
+AS0427 愛在家園-妮妮-冷水壺
+AS0428 愛在家園-雯雯-桌遊
+AS0429 愛在家園-筠筠-益智遊戲
+AS0430 愛在家園-茅茅-玩具
+AS0431 愛在家園-辰辰-益智玩具
+AS0432 愛在家園-小峰-玩具
+AS0433 愛在家園-澤澤-敲敲琴
+AS0434 愛在家園-小星星-磁力積木片
+AS0435 愛在家園-麻吉-玩具
+AS0436 愛在家園-小樂-玩具
+AS0437 愛在家園-妍妍-玩具
+AS0438 愛在家園-小鳳梨-玩具
+AS0439 愛在家園-Apple妹-玩具
+AS0440 愛在家園-安安-玩具
+AS0441 愛在家園-小辰-玩具
+AS0442 愛在家園-小芸-玩具
+AS0443 愛在家園-小懿-玩具
+AS0444 愛在家園-小泡芙-玩具
+AS0445 愛在家園-阿彥-玩具
+AS0446 愛在家園-涵涵-玩具
+AS0447 愛在家園-媛媛-玩具
+AS0448 愛在家園-乖乖-玩具
+AT0449 張老師基金會-翔翔-火車
+AT0450 張老師基金會-珍珍-吊飾
+AT0451 張老師基金會-鎬鎬-積木
+AT0452 張老師基金會-小冠-髮夾
+AT0453 張老師基金會-喜寶-娃娃
+AT0454 張老師基金會-小魚-酷洛米娃娃
+AT0455 張老師基金會-小八-襪子
+AT0456 張老師基金會-小旭-公仔
+AT0457 張老師基金會-龍龍-積木
+AT0458 張老師基金會-阿承-抱枕
+AT0459 張老師基金會-睿睿-抱枕
+AT0460 張老師基金會-蘋果-抱枕
+AT0461 張老師基金會-小車-玩具車
+AT0462 張老師基金會-維尼熊-外套
+AT0463 張老師基金會-小叮噹-玩具車
+AT0464 張老師基金會-阿亮-寶可夢卡牌
+AT0465 張老師基金會-藍精靈-襪子
+AT0466 張老師基金會-小慧-小白鞋
+AT0467 張老師基金會-蜜蜂-文具組
+AT0468 張老師基金會-小帥-玩具直升機
+AT0469 張老師基金會-小琳-鏡子化妝包
+AT0470 張老師基金會-翔翔-玩具車
+AT0471 張老師基金會-小小-娃娃
+AT0472 張老師基金會-瞳瞳-娃娃
+AT0473 張老師基金會-奇奇-斜背包
+AX0519 伯特利全人關懷協會-樂樂-籃球
+AX0520 伯特利全人關懷協會-小廷-變形金剛
+AX0521 伯特利全人關懷協會-承佑-外套
+AX0522 伯特利全人關懷協會-承恩-外套
+AX0523 伯特利全人關懷協會-紜紜-文具
+AX0524 伯特利全人關懷協會-惠惠-T恤
+AX0525 伯特利全人關懷協會-小荌-娃娃
+AX0526 伯特利全人關懷協會-芳芳-背包
+AX0527 伯特利全人關懷協會-老毛-外套
+AX0528 伯特利全人關懷協會-衣衣-包包
+AX0529 伯特利全人關懷協會-阿恩-文具
+AX0530 伯特利全人關懷協會-小家-T恤
+AX0531 伯特利全人關懷協會-貞貞-T恤
+AX0532 伯特利全人關懷協會-小德-T恤
+AX0533 伯特利全人關懷協會-小睿-T恤
+AX0534 伯特利全人關懷協會-安心-籃球
+AX0535 伯特利全人關懷協會-佳佳-文具
+AX0536 伯特利全人關懷協會-周周-斜背包
+AX0537 伯特利全人關懷協會-彤彤-T恤
+AX0538 伯特利全人關懷協會-靜靜-手錶
+AX0539 伯特利全人關懷協會-小古-花形樂高
+AX0540 伯特利全人關懷協會-萱萱-手錶
+AX0541 伯特利全人關懷協會-小恩-陀螺
+AX0542 伯特利全人關懷協會-叡叡-紅花
+AX0543 伯特利全人關懷協會-佑佑-遙控救護車
+AX0544 伯特利全人關懷協會-軒軒-遙控直升機
+AX0545 伯特利全人關懷協會-安安-機器人
+AX0547 伯特利全人關懷協會-妍妍-美樂蒂水壺
+AX0548 伯特利全人關懷協會-阿詣-外套
+AX0549 伯特利全人關懷協會-小妤-沙灘球
+AX0550 伯特利全人關懷協會-倪倪-鉛筆盒
+AX0551 伯特利全人關懷協會-翔翔-遙控車
+AX0552 伯特利全人關懷協會-揚揚-籃球打氣筒
+AX0553 伯特利全人關懷協會-小智-護具
+AX0554 伯特利全人關懷協會-大陳-遙控車
+AX0555 伯特利全人關懷協會-阿辰-樂高
+AX0556 伯特利全人關懷協會-恩恩-寶可夢
+AX0557 伯特利全人關懷協會-小宇宙-排球
+AX0558 伯特利全人關懷協會-于于-魔術盒
+AX0559 伯特利全人關懷協會-楷楷-恐龍玩具
+AX0560 伯特利全人關懷協會-小洪-玩具飛機
+AX0561 伯特利全人關懷協會-媗媗-庫洛米娃娃
+AX0562 伯特利全人關懷協會-小芩-美樂蒂娃娃
+AX0563 伯特利全人關懷協會-阿皓-戰鬥陀螺
+AX0564 伯特利全人關懷協會-恩恩-戰鬥陀螺
+AX0565 伯特利全人關懷協會-星星-玩具恐龍
+AX0566 伯特利全人關懷協會-桐桐-玩具積木
+AX0567 伯特利全人關懷協會-慶慶-奧特曼
+AX0568 伯特利全人關懷協會-涵涵-庫洛米
+AX0569 伯特利全人關懷協會-小晞-奧特曼
+AX0570 伯特利全人關懷協會-希希-毛帽
+AX0571 伯特利全人關懷協會-池池-羽毛球
+AX0572 伯特利全人關懷協會-小涵-文具組
+AX0573 伯特利全人關懷協會-小琳-筆記本螢光筆
+AX0574 伯特利全人關懷協會-小慕-芭比娃娃
+AX0575 伯特利全人關懷協會-顏恩-Kapibarasan
+AX0576 伯特利全人關懷協會-小軍-衣服
+AX0577 伯特利全人關懷協會-小宜-外套
+AX0578 伯特利全人關懷協會-小志-戰鬥陀螺
+AX0579 伯特利全人關懷協會-小騏-寶可夢卡
+AX0580 伯特利全人關懷協會-安安-機器人T恤
+AX0581 伯特利全人關懷協會-豆豆-戰鬥陀螺
+AX0582 伯特利全人關懷協會-小謠-美樂蒂娃娃
+AX0583 伯特利全人關懷協會-逸逸-遙控車
+AX0584 伯特利全人關懷協會-小漢-機器人
+AX0585 伯特利全人關懷協會-宇宇-奧特曼
+AX0586 伯特利全人關懷協會-阿冠-玩具汽車
+AX0587 伯特利全人關懷協會-陽陽-奧特曼
+AX0588 伯特利全人關懷協會-小宇-運動服
+AX0589 伯特利全人關懷協會-樂樂-褲子
+AX0590 伯特利全人關懷協會-小毅-上衣
+AX0591 伯特利全人關懷協會-小柔-裙子
+AX0592 伯特利全人關懷協會-小浠-裙子
+AX0593 伯特利全人關懷協會-賴玫-洋娃娃
+AX0594 伯特利全人關懷協會-丁晴-裙子
+AX0595 伯特利全人關懷協會-小佑-機器人
+AX0596 伯特利全人關懷協會-小娜-洋娃娃
+AX0597 伯特利全人關懷協會-小碩-機器人
+AX0598 伯特利全人關懷協會-蔡芸-外套
+AY0599 助人團家-小杰-自動傘
+AY0600 助人團家-瑞瑞-筆記本
+AY0601 助人團家-小廷-禮物組合
+AZ0602 桃園少年之家-喜德-工裝褲
+AZ0603 桃園少年之家-阿傑-火山泥膜
+AZ0604 桃園少年之家-阿成-弧形迷你包
+BB0629 大光兒少之家-千千-外套
+BB0630 大光兒少之家-荳荳-專輯
+BB0631 大光兒少之家-土豆-包包
+BB0632 大光兒少之家-NINA-小風扇
+BB0633 大光兒少之家-朵多的孩子-小型帳篷
+BB0634 大光兒少之家-小巫-動漫週邊
+BB0635 大光兒少之家-穗穗-行動電源
+BB0636 大光兒少之家-ABUS-戒指
+BB0637 大光兒少之家-青青-行動電源
+BB0638 大光兒少之家-WT-行動電源
+BB0639 大光兒少之家-小胖-長褲
+BB0640 大光兒少之家-小勛-LED燈
+BB0641 大光兒少之家-鍵盤俠-USB
+BB0642 大光兒少之家-阿峯-公仔
+BB0643 大光兒少之家-小小-藍牙喇叭
+BB0644 大光兒少之家-小培-公仔
+BB0645 大光兒少之家-蘑菇-手機散熱器
+BB0646 大光兒少之家-希卡莉-禮物組合
+BD0663 體惠育幼院-小惠-衣服
+BD0664 體惠育幼院-小靜-卡牌遊戲
+BD0665 體惠育幼院-小婷-衣服
+BD0666 體惠育幼院-小雯-衣服
+BD0667 體惠育幼院-小珍-小說
+BD0668 體惠育幼院-小潔-存錢罐
+BD0669 體惠育幼院-小婕-衣服
+BF0690 關愛基金會(松山)-小胤-遙控車
+BF0691 關愛基金會(松山)-小祥-遙控車
+BF0692 關愛基金會(松山)-小儒-戰鬥陀螺
+BF0693 關愛基金會(松山)-小宸-卡匣收藏盒
+BF0694 關愛基金會(松山)-小鈞-耳機
+BF0695 關愛基金會(松山)-小熙-充電組合
+BF0696 關愛基金會(松山)-小皓-充電組合
+BG0697 關愛之子家園-香香-桌遊
+BG0698 關愛之子家園-洋洋-桌遊
+BG0699 關愛之子家園-小琦-桌遊
+BG0700 關愛之子家園-小翯-桌遊
+BG0701 關愛之子家園-小芬-桌遊
+BG0702 關愛之子家園-愛河-桌遊
+BG0703 關愛之子家園-松樹-鞋子
+BG0704 關愛之子家園-大倫-桌遊
+BG0705 關愛之子家園-彤彤-鞋子
+BG0706 關愛之子家園-小倫-桌遊
+BG0707 關愛之子家園-大杰-鞋子
+BG0708 關愛之子家園-小宏-鞋子
+BG0709 關愛之子家園-丞丞-運動鞋
+BG0710 關愛之子家園-培培-運動鞋
+BG0711 關愛之子家園-恩恩-帆布鞋
+BG0712 關愛之子家園-年年-洞洞鞋
+BG0713 關愛之子家園-凱凱-洞洞鞋
+BG0714 關愛之子家園-琦琦-帆布鞋
+BG0715 關愛之子家園-蓁蓁-洞洞鞋
+BG0716 關愛之子家園-小晴-休閒鞋
+BG0717 關愛之子家園-游游-洞洞鞋
+BG0718 關愛之子家園-威威-運動鞋
+BG0719 關愛之子家園-析析-洞洞鞋
+BG0720 關愛之子家園-玉米筍-運動鞋
+BG0721 關愛之子家園-小均-運動鞋
+BG0722 關愛之子家園-小杰-洞洞鞋
+BG0723 關愛之子家園-澄澄-洞洞鞋
+BG0724 關愛之子家園-君君-童鞋
+BG0725 關愛之子家園-呈呈-運動鞋
+BG0726 關愛之子家園-心心-洞洞鞋
+BG0727 關愛之子家園-小豪-鞋子
+BG0728 關愛之子家園-小太陽-寶寶鞋
+BG0729 關愛之子家園-勛勛-寶寶鞋
+BG0730 關愛之子家園-樂樂-寶寶鞋
+BG0731 關愛之子家園-小賈-休閒鞋
+BG0732 關愛之子家園-慈慈-洞洞鞋
+BG0733 關愛之子家園-諾諾-運動鞋
+BG0734 關愛之子家園-安安-運動鞋
+BG0735 關愛之子家園-軒軒-童鞋
+BG0736 關愛之子家園-若若-寶寶鞋
+BG0737 關愛之子家園-沁沁-童鞋
+BG0738 關愛之子家園-嫻嫻-童鞋
+BG0739 關愛之子家園-睿睿-運動鞋
+BG0740 關愛之子家園-萱萱-寶寶鞋
+BG0741 關愛之子家園-孟孟-寶寶鞋
+BG0742 關愛之子家園-熹熹-寶寶鞋
+BG0743 關愛之子家園-霏霏-鞋子
+BG0744 關愛之子家園-晴晴-寶寶鞋
+BG0745 關愛之子家園-芯芯-寶寶鞋
+BH0746 更馨花蓮辦事處-陳安-泳褲
+BH0747 更馨花蓮辦事處-陳恩-毛巾
+BH0748 更馨花蓮辦事處-許平-積木
+BH0749 更馨花蓮辦事處-許成-玩具
+BH0750 更馨花蓮辦事處-方琪-包包
+BH0751 更馨花蓮辦事處-方鈴-短夾
+BH0752 更馨花蓮辦事處-蕭恩-漫畫
+BH0753 更馨花蓮辦事處-陳齊-零食
+BH0754 更馨花蓮辦事處-蕭凱-禮券
+BH0755 更馨花蓮辦事處-羅穆-桌遊
+BH0967 更馨花蓮辦事處-皓-襪子
+BH0968 更馨花蓮辦事處-鴻-長褲
+BI0756 更馨珍愛家園-安安-居家服
+BI0757 更馨珍愛家園-樂樂-外套
+BI0758 更馨珍愛家園-土木子員力-遙控車
+BI0759 更馨珍愛家園-haji3524-遙控車
+BI0760 更馨珍愛家園-彤-小說
+BI0761 更馨珍愛家園-67-遙控車
+BI1044 更馨珍愛家園-阿興-遙控車
+BI1045 更馨珍愛家園-旻-滑鼠
+BI1046 更馨珍愛家園-阿叡-遙控車
+BJ0765 花蓮善牧中心-楊棠-藍芽耳機
+BJ0766 花蓮善牧中心-萱萱-藍芽耳機
+BJ0770 花蓮善牧中心-史娟-鉛筆盒
+BJ0771 花蓮善牧中心-史婷-便當盒
+BJ1005 花蓮善牧中心-黃樺-漫畫
+BJ1006 花蓮善牧中心-溫晨-初音公仔
+BJ1007 花蓮善牧中心-黃馨-文具
+BJ1008 花蓮善牧中心-周堉-籃球
+BJ1009 花蓮善牧中心-黃辰-遙控車
+BJ1010 花蓮善牧中心-黃威-足球
+BJ1011 花蓮善牧中心-徐浩-戰鬥陀螺
+BJ1012 花蓮善牧中心-洪平-鉛筆盒
+BJ1022 花蓮善牧中心-芋頭-外套
+BJ1023 花蓮善牧中心-彤彤-馬克筆
+BJ1024 花蓮善牧中心-阿胡-巧克力
+BJ1025 花蓮善牧中心-小妍-娃娃
+BJ1026 花蓮善牧中心-金金-外套
+BJ1027 花蓮善牧中心-SABER-泡澡球
+BJ1028 花蓮善牧中心-小萱-娃娃
+BJ1029 花蓮善牧中心-恩恩-T恤
+BJ1030 花蓮善牧中心-小柏-短褲
+BJ1031 花蓮善牧中心-傑哥-健行鞋
+BJ1032 花蓮善牧中心-修修-機器人
+BJ1033 花蓮善牧中心-Lamelo ball-襪子
+BJ1034 花蓮善牧中心-小Q-手機散熱器
+BJ1035 花蓮善牧中心-小澄-瑜珈磚
+BJ1036 花蓮善牧中心-阿祥-坐墊
+BJ1037 花蓮善牧中心-黃勳-馬克筆
+BJ1038 花蓮善牧中心-小宇-籃球
+BJ1039 花蓮善牧中心-小希-牛仔褲
+BJ1040 花蓮善牧中心-小榆-筆袋
+BJ1041 花蓮善牧中心-小雯-立牌
+BJ1042 花蓮善牧中心-小真-外套
+</script>
+<script id="np" type="text/plain">
+1|小賜|7|藍色運動鞋
+2|小恩|9|小米手環
+3|小佑|7|直排輪
+4|小劭|4|12吋紅色腳踏車
+5|小青|16|30L烤箱
+6|小言|13|黑色公路車卡鞋
+7|小晴|9|Hello Kitty 書包
+8|小慈|7|防水運動布鞋
+9|小妤|9|運動布鞋
+10|小倫|3|運動布鞋
+11|小幃|8|安全躲避飛盤
+12|小涵|12|板鞋
+13|小玄|10|腳踏車
+14|小叡|14|運動板鞋
+15|小德|15|會計學原理書籍
+16|小璇|8|游泳衣
+17|小淳|5|游泳衣
+18|小語|6|會發光的運動鞋
+19|小儒|10|腳踏車
+20|小勛|16|36色馬克筆
+21|小岑|13|蠟筆小新保溫壺
+22|小德|12|腳踏車
+23|小麟|12|小米手環
+24|小鈴|7|紅色運動鞋
+25|小銘|5|汪汪隊涼鞋
+26|小誼|4|汪汪隊涼鞋
+27|小錫|14|白色運動休閒鞋
+28|小義|10|冬天外套
+29|小毓|8|彩色筆組＋水彩用品組
+30|小凱|11|運動鞋
+31|小瑀|10|運動布鞋
+32|小芸|11|氣炸鍋
+33|小彥|13|冬天厚外套
+34|小文|8|布丁玩具、哆啦A夢道具大挑戰
+35|小泓|9|彩色筆組＋水彩用品組
+36|小羽|14|Hello Kitty 娃娃
+37|小銘|10|運動水壺
+38|小潔|14|吹風機
+39|小涵|14|牙寶、蒙奇奇抱枕或娃娃
+40|阿嘉|17|立可帶、好寫的原子筆
+41|小庭|5|Hello Kitty 拼圖
+42|阿豪|5|深色鞋子
+43|阿瑋|4|深色鞋子
+44|阿任|4|36色彩色筆
+45|小俞|7|36色彩色筆
+46|小喬|3|培樂多20色黏土
+47|阿杰|8|20吋腳踏車
+48|小軒|3|酷洛米玩具鋼琴
+49|阿軒|6|16吋腳踏車
+50|小嫣|1|衣服
+51|小宇|3|冬天長袖和褲子
+52|阿豪|8|鞋子
+53|阿佑|6|鞋子
+54|小瑋|14|排球
+55|小文|4|彼得兔兒童睡墊
+56|小瑄|1|彼得兔兒童睡墊
+57|小晴|11|棒球手套
+58|阿吾|9|黑色布鞋
+59|阿馨|9|DIY迷你材料包
+60|阿洲|3|蜘蛛人後背包
+61|小辰|3|庫洛米梳妝台玩具
+62|小萱|3|佩佩豬家家酒玩具
+63|阿愷|4|汪汪隊車輛玩具
+64|小容|7|兒童電子錶
+65|阿佑|5|冬季衣服
+66|小芝|1|幼兒衣服一套
+67|小楷|3|樂高得寶 機場初體驗
+68|小鈞|4|樂高 噴射客機
+69|小希|6|大耳狗棉被
+70|小佳|6|兒童扭扭車
+71|小誼|9|暴走鞋
+72|小伃|9|智慧型手錶
+73|小潔|3|艾莎變裝組
+74|小澤|4|蜘蛛人公仔
+75|小鍹|8|24吋腳踏車
+76|小綸|3|可乘坐挖土機
+77|小瑄|11|氣炸鍋
+78|阿睿|9|藍色書包
+79|阿闓|9|藍色書包
+80|小辰||學步鞋
+81|小榮|16|牛仔連帽外套
+82|小麟|16|牛仔褲
+83|小霖|16|黑色羽絨外套
+84|小瑜|14|灰色棉帽T外套
+85|小瑋|4|紅色機器人玩具
+86|小溱|7|著色本
+87|阿斌|11|深色運動鞋
+88|阿源|17|水彩用具或文具
+89|小蓉|13|黑色運動鞋
+90|小喆|14|黑色運動鞋
+91|小富|3|有聲布書
+92|小泓|6|戰鬥陀螺
+93|阿叡|4|戰鬥陀螺
+94|阿呈|7|酷洛米書包
+95|阿軒|5|車子圖案紅色布鞋
+96|小諾|7|哈士奇娃娃
+97|小瑀|11|寶可夢娃娃
+98|小書|11|兒童拍立得
+99|小儀|7|可以抱著睡的娃娃
+100|小樂|3|玩具工程車
+101|小恩||20吋腳踏車
+102|小藝||加加積木
+103|小紋||滑板車
+104|小卉||電子手環
+105|小妤||電子手環
+106|阿晏||無鞋帶運動鞋
+107|小彤||26吋腳踏車
+108|小函||畫畫用具
+109|小穎||軟飛盤
+110|小偉||黑色羽絨外套
+111|小宇||奧特曼外套
+112|小閔||布偶貓背包
+113|小晴||淺紫色洋裝
+114|小婕||防水指針手錶
+115|小珽||防水指針手錶
+116|小龍||運動鞋
+117|小若||牛仔外套
+118|小葙||書桌椅
+119|小睿|11|戰鬥陀螺
+120|小霖||運動球帽
+121|小翰||戰鬥陀螺
+122|小翔||運動鞋
+123|小喨||運動鞋
+124|小祥||運動鞋
+125|小恩||運動鞋
+126|小樺|11|丙烯馬克筆
+127|小璇|10|丙烯馬克筆
+128|小宗|13|慢跑鞋
+129|小緯|14|運動智能手環
+130|小喬|15|一套小說
+131|小熹|11|黏貼式米白色球鞋
+132|小宇|8|樂高
+133|小云|14|指針手錶
+134|小齊|14|單人折疊床
+135|小泉||魔術方塊
+136|小辰||保暖外套
+137|小卉|12|廚房烹飪玩具
+138|小錞||白色休閒運動鞋
+139|妃妃||黑色運動鞋
+140|小潔||白色運動鞋
+141|小宇||行動電源
+142|小婷||敲豆豆益智拼圖
+143|小辰||女生布鞋
+144|小歷||彩色鉛筆和筆芯
+145|小秀||20吋行李箱
+146|小賢||20吋行李箱
+147|小男||腳踏車
+148|小安||運動手錶
+149|小怡||女鞋
+150|小榛||女生短袖衣服
+151|小婷||廚房玩具
+152|小順||蠟筆小新娃娃
+153|小秀||直排輪鞋
+154|小霓||煮菜玩具
+155|小蓉||煮菜玩具
+156|小麟||特大號外套
+157|小潔||電暖器
+158|小宸||氣炸鍋
+159|小珊||布鞋
+160|小軒||運動鞋
+161|小銘||慢跑鞋
+162|小丞||慢跑鞋
+163|小潔||全罩式安全帽
+164|小翔|13|籃球鞋
+165|小龍|13|直排輪鞋
+166|阿助|14|直排輪鞋
+167|小安||書法用具組
+168|小彤||三層收納櫃
+169|小恩||藍色腳踏車
+170|小瀚|6|智慧手錶
+171|阿送|11|球鞋
+172|小勳||智慧手錶
+173|小瑞||足球鞋
+174|小宥||足球鞋
+175|小彥||運動鞋
+176|小潔||手帳禮盒
+177|阿豪||球鞋
+178|小渝||化妝水乳液
+179|小涵||活頁夾筆記本
+180|小涵||耳機
+181|小諺||小米手錶
+182|小臻||小米手錶
+183|小廷||小米手錶
+184|小鴻||運動鞋
+185|小真||運動鞋
+186|小桂||運動鞋
+187|小淳||黑色運動鞋
+188|小頤||運動鞋
+189|小霖||運動鞋
+190|小淇||水性人體彩繪組
+191|小程||水彩組
+192|小廷|12|水彩組
+193|小欣|10|毛線編織組
+194|小汝||排球
+195|小睿||26吋腳踏車
+196|小羚|11|女生襪子
+197|小忻|13|智慧型手錶
+198|喬喬|11|智慧型手錶
+199|渲渲||筆芯、麥克筆
+200|阿富|14|黑色鞋子
+201|小妤|12|冬季外套
+202|小恩|14|布鞋
+203|小婗|14|白色運動鞋
+204|阿佑|13|文具禮盒、立可帶
+205|阿文|15|運動慢跑鞋
+206|阿漢|13|足球平底鞋
+207|阿宸|10|單人床墊
+208|阿婷|14|文具禮盒
+209|小琪|12|文具禮盒
+210|小貞|5|文具禮盒
+211|小妡|9|24吋腳踏車
+212|小凱|8|24吋腳踏車
+213|小淳|7|20吋腳踏車
+214|小萱|12|泳具組
+215|小穎|11|棒球打擊墊片
+216|霏霏|9|24吋腳踏車
+217|阿嘉|13|26吋腳踏車
+218|小廑|13|糖果
+219|小懿|12|樂高
+220|小庭|14|羽毛球組
+221|小銓|11|籃球
+222|倫倫|12|爆刃陀螺
+223|小恩|10|機器人
+224|研研|8|扮家家酒玩具
+225|小羽|8|文具禮盒
+226|小愷|8|足球釘鞋
+227|小怡|14|收納櫃
+228|小凱|2|雙人兒童腳踏車
+229|小翔|10|爬蟲類觀察箱
+230|小羽|5|芭比娃娃
+231|小媛|8|洋裝
+232|小祐|7|綠色車子造型手錶
+233|小耀|11|布鞋
+234|小媗|14|運動鞋
+235|安安|14|冷暖電風扇
+236|小妤|12|畫冊和上色用具
+237|小宇|11|機器人樂高
+238|小蕎|6|大耳狗手錶
+239|小嫺|13|運動鞋
+240|小恩|12|運動鞋
+241|小雲|12|防水手錶
+242|小正|14|羽球拍
+243|小柔|10|排球組
+244|小媗|12|畫畫本
+245|茜茜|9|36色蠟筆
+246|宣萱|10|釣魚竿和捲線器
+247|小琁|11|電子鍋
+248|小茹|14|手鍊
+249|君君|13|項鍊
+250|小慧|9|手錶
+251|阿智|11|棒球手套
+252|小瑋|12|藍芽耳機
+253|小徫|12|電子鍋
+254|Jack|11|小汽車模型
+255|香腸|11|美勞用具整理箱和文具
+256|shawn|14|聯結車模型
+257|Man鈞|14|排球
+258|Henry|14|排球
+259|小新|9|保冰保溫杯
+260|草莓|9|拉桿書包
+261|貝貝|13|20吋行李箱
+262|小希|8|皮卡丘文具組
+263|小萱|10|24吋腳踏車
+264|肉肉|6|紫色三輪滑板車
+265|恩恩|8|藍色運動鞋
+266|小震|13|耳罩式耳機
+267|小綺|14|排球
+268|郭小妹|10|美樂蒂鉛筆盒、文具組
+269|小傑|8|足球
+270|愛寶|12|24吋腳踏車
+271|酷寶|5|巴斯光年拼圖
+272|蕾蕾|12|小米智慧手錶
+273|王fish|13|小米智慧手錶
+274|小恩|11|鬆餅機
+275|小宇|12|黑色運動鞋
+276|小妍|10|小米手錶
+277|小葳|5|20吋藍色腳踏車
+278|宥宥|8|綠色運動鞋
+279|晴晴|6|20吋腳踏車
+280|小鎧|9|戰鬥陀螺收納盒
+281|小澤|12|路亞釣竿組
+282|阿芝|14|咖啡色厚外套
+283|鸚鵡|12|26吋腳踏車
+284|睿睿|12|白色布鞋
+285|蓁蓁|11|黑色布鞋
+286|小圓|10|圖畫本、丙烯馬克筆
+287|小多|8|圖畫本、丙烯馬克筆
+288|阿翔|11|藍白色足球鞋
+289|金針菇|12|文具大禮包
+290|巧克力|11|藍色布鞋
+291|小弦|10|黑色布鞋
+292|綺綺|13|黑色冬天外套
+293|森森|11|足球釘鞋
+294|東東|12|排球
+295|阿彤|11|直立式電風扇
+296|歐蒂|14|足球鞋
+297|MAX|12|足球
+298|JOY|9|手錶
+299|阿欣|14|吹風機
+300|小祐|11|電子手錶
+301|小霆|8|洋娃娃
+302|阿文|5|布鞋
+303|阿淳|14|布鞋
+304|阿誠|13|布鞋
+305|小婷|12|布鞋
+306|阿諺|9|電子手錶
+307|阿均|12|電子手錶
+308|小林|6|裙子
+309|阿偉|14|布鞋
+310|阿峰|14|布鞋
+311|騫騫|11|綠色鱷魚大娃娃
+312|柔柔|10|大熊大娃娃
+313|小晞晞|8|小米手錶
+314|小moto|9|特種部隊模型
+315|小魚|9|釣魚竿
+316|小馨|8|小米手錶
+317|小恩|6|超大貓咪娃娃
+318|小霏|7|22吋腳踏車
+319|西瓜|12|藍芽耳機
+320|小筠|7|遙控汽車
+321|小哲|6|樂高積木
+322|小楊|11|小米手錶
+323|楊楊|7|遙控飛機
+324|小妍|10|小米手錶
+325|小恩|11|汽車模型
+326|小評|11|白色高筒籃球鞋
+327|芩芩|6|杯子大娃娃
+328|昊昊|7|遙控賽車
+329|Mindy|10|收藏卡包和文具
+330|小詞|9|丙烯馬克筆、素描本
+331|紹紹|5|遙控賽車
+332|莃莃|5|20吋紅色腳踏車
+333|小約|10|羽球拍和文具禮盒
+334|永永|9|遙控賽車
+335|小李|12|棒球釘鞋
+336|勝勝|8|22吋黃色腳踏車
+337|德德|11|黑色運動背包
+338|ken|10|收藏卡包和文具
+339|霆霆|8|籃球和籃網
+340|小飛飛|8|籃球鞋
+341|小亨|10|籃球
+342|昊昊|13|運動衣一套
+343|小洋|10|運動鞋
+344|小欣|8|運動鞋和小被被
+345|yuyu|6|書包和襪子
+346|帥哥|11|運動鞋
+347|白芷|4|大娃娃
+348|小榛|6|大娃娃
+349|小仁|12|短袖運動服
+350|紅豆|9|長袖運動服
+351|小昇|6|長袖運動服
+352|小語|9|布鞋
+353|三哥|6|遙控大賽車
+354|小柏|5|遙控大賽車
+355|小恩|10|棒球手套
+356|蓁珠奶茶|11|粉紅色行李箱
+357|沛沛|13|黑色角力鞋
+358|嘉嘉|10|扁平足機能鞋
+359|斌斌|12|黑色運動鞋
+360|Alan|10|護足高筒機能鞋
+361|蕎|14|小白鞋
+362|臻臻|12|小白鞋
+363|妡妡|6|水藍或紫色運動鞋
+364|小羽|5|20吋粉紅色腳踏車
+365|恩恩|5|粉紅色書包和畫畫用具
+366|加加|11|吹風機
+367|小豬|8|22吋腳踏車
+368|飯糰|7|16吋粉紅色腳踏車
+369|阿榕榕|11|四輪暴走鞋
+370|凱凱|6|奧特曼玩具組
+371|蘿蔔|13|黑色角力鞋
+372|瑄瑄|11|白色智慧手錶
+373|綺綺|10|22吋黑色腳踏車
+374|小凱|8|遙控四驅越野車
+375|小鈞|11|黑色綁帶運動鞋
+376|小甄|12|大同電鍋
+377|小芝|10|黑色魔鬼氈運動鞋
+378|小嬅|9|22吋白色腳踏車
+379|小騰|8|22吋黑色腳踏車
+380|小勳|7|黑色魔鬼氈運動鞋
+381|緹緹|6|22吋白色腳踏車
+382|霏霏|7|大型兔兔娃娃
+383|阿歆|7|24吋黑色腳踏車
+384|珈珈|10|拼豆材料包
+385|小翊|8|黑色魔鬼氈運動鞋
+386|瑞瑞|11|深色外套
+387|可可|13|降噪藍芽耳機
+388|萱萱|10|書包
+389|小媛|9|黑色短靴
+390|小慧|9|紫色書包
+391|霖霖|13|白色運動鞋
+392|小茱|11|智慧手錶
+393|小宥|7|黑色運動鞋
+394|小筠|5|粉色運動鞋
+395|璇璇|9|文具組和色鉛筆
+396|晨晨|6|文具組和粉紅色書包
+397|小慈|13|白色羽絨外套
+398|小培|8|粉色羽絨外套
+399|三更半葉|13|單人冬被
+400|孟孟|10|樂高積木
+401|小凡|12|小米手錶
+402|小安|11|小米手錶
+403|小叡|13|吉他
+404|小穎|9|羽毛球拍
+405|小萱|8|水彩、畫本和文具
+406|小宸|9|足球
+407|小宏|7|拉桿書包
+408|小祐|6|黑色運動鞋
+409|小艾|11|智能手錶
+410|小錡|10|智能手錶
+411|小凱|11|黑色運動鞋
+412|小茹|10|智能手錶
+413|安安|8|智能手錶
+414|芸芸|12|紫色筆記本
+415|凱凱|10|籃球
+416|翔翔|9|羽毛球拍
+417|小宇|11|24吋腳踏車
+418|小睿|9|20吋腳踏車
+419|小愷|11|黑色運動鞋
+420|小吟|9|黑色運動鞋
+421|小甄|12|小米手環
+422|小菱|12|白色運動鞋
+423|小佑|10|黑色運動鞋
+424|小雅|8|貓咪娃娃和捏捏樂
+425|小饅頭|7|有輔助輪的腳踏車
+426|小精靈|7|Hello Kitty 書包
+427|Cherry|11|紫色布鞋
+428|哺哺|6|蜘蛛人長袖上衣
+429|晴晴|7|艾莎布鞋
+430|琇琇|8|牛仔寬褲
+431|均均|7|米妮短袖
+432|小寶|3|藍或綠色布鞋
+433|馨馨|7|外套或衣服
+434|西西|6|美樂蒂球鞋
+435|阿綺|10|小米手錶
+436|Amber|9|會發光的電子手錶
+437|阿霖|8|會發光的電子手錶
+438|小維|13|黑色運動鞋
+439|阿恩|11|黑色運動鞋
+440|小炘|12|小米手錶
+441|小宇|10|深藍色運動鞋
+442|小均|9|黑色運動鞋
+443|小桓|12|小米手錶
+444|小睿|11|24吋腳踏車
+445|霈霈|13|韓團專輯
+446|小箬|7|黑色運動鞋
+447|霏霏|6|小米手錶
+448|小勤|9|淺藍色直排輪
+449|蓉蓉|12|小米手錶
+450|小銘|8|22吋腳踏車
+</script>
+
+<script>
+(() => {
+  // ================= data =================
+  const CAMPAIGNS = {
+    HB: { name: "等家寶寶 2026聖誕傳情", short: "等家寶寶", host: "等家寶寶社會福利協會",
+          status: "done", statusText: "已認購 ❤", url: p => `https://home4baby.org.tw/Baby/ChristmasGift/SmallGift?NowPage=${p}&isVolunteer=False`,
+          cta: p => `在等家寶寶官網第 ${p} 頁查看 →`, note: "全台育幼院與安置機構的孩子" },
+    NP: { name: "耐斯王子大飯店 第20屆聖誕心願卡", short: "耐斯王子・嘉義", host: "耐斯王子大飯店", org: "嘉義家扶・世界展望會",
+          status: "open", statusText: "認領中（至 12/16）", url: () => "https://www.niceprincehotel.com.tw/news-detail/936",
+          cta: () => "到耐斯王子官網認領這張卡 →" },
+  };
+  const FLAKES = [
+    { name: "雲林心願樹", count: 333, label: "333", host: "樂活產業發展協會・虎尾非營利幼兒園", org: "雲林家扶中心的孩子",
+      how: "到虎尾非營利幼兒園的心願樹認領心願卡", url: "https://udn.com/news/story/7326/9868900" },
+    { name: "2026 朝陽圓夢樹", count: 365, label: "365", host: "朝陽科技大學・波錠文教基金會", org: "家扶中心的孩子",
+      how: "到朝陽科大的圓夢樹認領心願卡", url: "https://www.ctee.com.tw/news/20261123701420-431204" },
+    { name: "聖誕心願認養計畫", count: 500, label: "近 500", host: "YODEE 優迪・中華民國快樂學習協會", org: "全台 18 個「孩子的秘密基地」",
+      how: "線上認養（11/2–11/20），官網顯示已全部認養完", url: "https://www.yodee.com.tw/pages/2026xmas-afterschool-event" },
+    { name: "一書一希望・滿載小夢想", count: 100, label: "100", host: "台灣世界展望會東區・誠品書店", org: "宜蘭、花蓮弱勢家庭的孩子",
+      how: "到宜蘭、花蓮誠品書店的聖誕樹認領心願卡，買一本書（至 12/13）",
+      url: "https://tw.news.yahoo.com/%E4%BB%A5%E6%9B%B8%E5%82%B3%E6%84%9B-%E5%B1%95%E6%9C%9B%E6%9C%83%E9%82%80%E6%B0%91%E7%9C%BE%E7%82%BA%E5%AD%A9%E5%AD%90%E5%AF%A6%E7%8F%BE%E5%A5%BD%E6%9B%B8%E9%A1%98%E6%9C%9B-070826134.html" },
+  ];
+
+  const cards = [];
+  const txt = id => document.getElementById(id).textContent.trim().split("\n").map(s => s.trim()).filter(Boolean);
+  txt("hb").forEach((line, i) => {
+    const sp = line.indexOf(" "), rest = line.slice(sp + 1), a = rest.indexOf("-"), b = rest.indexOf("-", a + 1);
+    cards.push({ camp: "HB", id: line.slice(0, sp), org: rest.slice(0, a), nick: rest.slice(a + 1, b), gift: rest.slice(b + 1), page: Math.floor(i / 24) + 1 });
+  });
+  txt("np").forEach(line => {
+    const [no, nick, age, gift] = line.split("|");
+    cards.push({ camp: "NP", id: "耐斯 #" + no, org: CAMPAIGNS.NP.org, nick, age, gift });
+  });
+
+  const COOL = ["#ff3b8d","#3bf2c4","#4aa8ff","#b86bff","#7dff5a","#ff5fe0","#5fe9ff","#c6ff3b","#ff6b6b","#8f9bff","#3bffa0","#ff9de2","#62d0ff","#d68bff","#a3ffd6","#ff7a9a","#9cff7a","#7ac3ff","#e0e0ff","#ff4a4a","#6bffe0","#ffa0f0","#a0b4ff","#64ff8c","#ff8ad8","#48d8ff","#c08bff","#8affc8"];
+  const WARM = ["#ffd84a","#ffb13b","#ffe7a3","#ffc46b"];
+  const orgs = []; const orgMap = new Map();
+  cards.forEach((c, k) => {
+    const key = c.camp + "|" + c.org;
+    if (!orgMap.has(key)) {
+      const color = c.camp === "NP" ? "#ffc94a" : COOL[orgs.filter(o => o.camp === "HB").length % COOL.length];
+      const o = { key, camp: c.camp, name: c.org, color, count: 0, on: true };
+      orgMap.set(key, o); orgs.push(o);
+    }
+    const o = orgMap.get(key); o.count++;
+    c.o = o;
+    c.color = c.camp === "NP" ? WARM[k % WARM.length] : o.color;
+  });
+  document.getElementById("nTotal").textContent = cards.length.toLocaleString();
+  document.getElementById("nOrg").textContent = orgs.length;
+  document.getElementById("nWait").textContent = FLAKES.reduce((s, f) => s + f.count, 0).toLocaleString();
+
+  // ================= geometry =================
+  const N = cards.length;
+  const TREE_H = 540, TREE_R = 245, TOP_Y = -290, BASE_Y = TOP_Y + 30 + TREE_H;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  // shuffle placement so campaigns interleave around the tree
+  const order = cards.map((_, i) => i).sort((a, b) => ((a * 7919) % 1009) - ((b * 7919) % 1009));
+  order.forEach((ci, k) => {
+    const c = cards[ci];
+    const t = Math.sqrt((k + 0.5) / N);
+    c.t = t;
+    c.ty = TOP_Y + 30 + t * TREE_H;
+    c.tr = TREE_R * t * (0.9 + 0.1 * Math.sin(k * 1.7));
+    c.ta = k * golden;
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 380 + Math.random() * 280, s = Math.sqrt(1 - u * u);
+    c.gx = Math.cos(th) * s * rr; c.gy = u * rr * 0.75; c.gz = Math.sin(th) * s * rr;
+    c.phase = Math.random() * Math.PI * 2;
+    c.visible = true;
+  });
+  const dust = Array.from({ length: 800 }, () => {
+    const t = Math.random() ** 0.6, a = Math.random() * Math.PI * 2;
+    return { t, a, r: TREE_R * t * Math.random() ** 0.35, y: TOP_Y + 30 + t * TREE_H, p: Math.random() * 6.28 };
+  });
+  const ribbon = Array.from({ length: 360 }, (_, k) => { const t = k / 360; return { t, a: t * Math.PI * 13, r: TREE_R * t * 1.04, y: TOP_Y + 30 + t * TREE_H }; });
+  const snow = Array.from({ length: 260 }, () => ({ x: Math.random(), y: Math.random(), v: 0.0006 + Math.random() * 0.0016, s: 0.6 + Math.random() * 1.8, w: Math.random() * 6.28 }));
+  FLAKES.forEach((f, i) => { f.a = i / FLAKES.length * Math.PI * 2 + 0.4; f.r = 430; f.y = TOP_Y + 230 + (i % 2) * 190 + i * 20; f.size = 11 + Math.sqrt(f.count) * 0.75; f.visible = true; });
+
+  // ================= canvas =================
+  const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener("resize", resize); resize();
+
+  // pre-rendered glow sprites
+  const sprites = {};
+  function sprite(color) {
+    if (sprites[color]) return sprites[color];
+    const S = 64, c = document.createElement("canvas"); c.width = c.height = S;
+    const g = c.getContext("2d"), n = parseInt(color.slice(1), 16), rgb = `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+    let gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    gr.addColorStop(0, `rgba(${rgb},.75)`); gr.addColorStop(.25, `rgba(${rgb},.35)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.arc(S / 2, S / 2, S * 0.14, 0, 6.29); g.fill();
+    g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(S / 2 - S * .04, S / 2 - S * .04, S * 0.055, 0, 6.29); g.fill();
+    return (sprites[color] = c);
+  }
+
+  // ================= camera / state =================
+  let rotY = 0, rotX = -0.12, velY = 0, zoom = 1, autoSpin = true;
+  let gathered = true, morph = 0, storm = 0, omega = 0, lastRot = 0;
+  let hovered = null, selected = null;
+  const FOV = 900;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function project(x, y, z) {
+    const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    const scale = Math.min(W, H) / 860 * zoom, d = FOV / (FOV + z2 + 260);
+    return { sx: W / 2 + x1 * d * scale, sy: H / 2 + 26 + y1 * d * scale, d: d * scale, z: z2 };
+  }
+
+  // ================= pointer =================
+  let dragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0, pinch = null;
+  const pointers = new Map();
+  cv.addEventListener("pointerdown", e => {
+    cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }; return; }
+    dragging = true; lastX = downX = e.clientX; lastY = downY = e.clientY; velY = 0; targetRot = null; cv.classList.add("dragging");
+  });
+  cv.addEventListener("pointermove", e => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; zoom = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, 0.5, 2.6); return; }
+    if (dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      rotY += dx * 0.006; velY = dx * 0.006; rotX = clamp(rotX - dy * 0.004, -0.9, 0.6);
+      lastX = e.clientX; lastY = e.clientY;
+    } else updateHover(e.clientX, e.clientY);
+  });
+  const endPtr = e => {
+    pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null;
+    if (!dragging) return; dragging = false; cv.classList.remove("dragging");
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+      updateHover(e.clientX, e.clientY);
+      if (!hovered) closePanels();
+      else if (hovered.kind === "card") openCard(hovered.ref);
+      else if (hovered.kind === "flake") openFlake(hovered.ref);
+      else if (hovered.kind === "star") openGB();
+    }
+  };
+  cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+  cv.addEventListener("pointerleave", () => { if (!dragging) { hovered = null; tip.style.opacity = 0; cv.classList.remove("hovering"); } });
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0012), 0.5, 2.6); }, { passive: false });
+
+  const tip = document.getElementById("tip");
+  let hits = [];
+  function updateHover(mx, my) {
+    let best = null, bd = 1e9;
+    for (const h of hits) {
+      const d = Math.hypot(h.sx - mx, h.sy - my);
+      if (d < h.r && (h.pri > (best ? best.pri : -1) || (h.pri === (best && best.pri) && h.z < bd))) { best = h; bd = h.z; }
+    }
+    hovered = best;
+    if (best) {
+      if (best.kind === "card") tip.innerHTML = `<b style="color:${best.ref.color}">●</b> ${esc(best.ref.nick)}：${esc(best.ref.gift)}`;
+      else if (best.kind === "flake") tip.innerHTML = `❄ ${esc(best.ref.name)}・${esc(best.ref.label)} 個孩子在等待`;
+      else tip.innerHTML = `⭐ 點我寫祝福給孩子們`;
+      tip.style.left = Math.min(mx + 14, W - tip.offsetWidth - 8) + "px"; tip.style.top = (my - 34) + "px"; tip.style.opacity = 1;
+      cv.classList.add("hovering");
+    } else { tip.style.opacity = 0; cv.classList.remove("hovering"); }
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+  // ================= panels =================
+  const cardEl = document.getElementById("card"), flakeEl = document.getElementById("flake");
+  const $ = id => document.getElementById(id);
+  function closePanels() { selected = null; cardEl.classList.remove("show"); flakeEl.classList.remove("show"); }
+  cardEl.querySelector(".close").onclick = closePanels; flakeEl.querySelector(".close").onclick = closePanels;
+  function openCard(c) {
+    flakeEl.classList.remove("show"); selected = c;
+    const C = CAMPAIGNS[c.camp];
+    $("cId").textContent = c.id;
+    const b = $("cBulb"); b.style.color = c.color; b.style.background = `radial-gradient(circle at 35% 30%, #fff, ${c.color} 45%, ${c.color})`;
+    $("cWho").textContent = c.nick + (c.age ? `（${c.age} 歲）` : "") + " 的心願";
+    $("cGift").textContent = c.gift;
+    $("cCamp").textContent = C.name;
+    $("cOrg").textContent = c.org;
+    $("cStatus").innerHTML = `<span class="badge ${C.status}">${C.statusText}</span>`;
+    $("cLink").href = C.url(c.page); $("cLink").textContent = C.cta(c.page);
+    cardEl.classList.add("show");
+  }
+  function openFlake(f) {
+    cardEl.classList.remove("show"); selected = f;
+    $("fName").textContent = f.name; $("fCount").textContent = f.label; $("fHost").textContent = f.host;
+    $("fOrg").textContent = f.org; $("fHow").textContent = f.how; $("fLink").href = f.url;
+    flakeEl.classList.add("show"); faceAngle(f.a);
+  }
+  const visibleList = () => cards.filter(c => c.visible);
+  function step(dir) {
+    const l = visibleList(); if (!l.length) return;
+    let k = selected && selected.gift ? l.indexOf(selected) : -1;
+    k = (k + dir + l.length) % l.length; openCard(l[k]); faceAngle(l[k].ta);
+  }
+  $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+  $("rand").onclick = () => { const l = visibleList(); if (l.length) { const c = l[Math.floor(Math.random() * l.length)]; openCard(c); faceAngle(c.ta); } };
+  let targetRot = null;
+  function faceAngle(a) {
+    if (!gathered) return;
+    let t = -Math.PI / 2 - a; // camera-space angle (a+rotY) = -PI/2 → front
+    t = rotY + ((((t - rotY) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+    targetRot = t; velY = 0;
+  }
+
+  // ================= legend / filter =================
+  const legend = $("legend");
+  function buildLegend() {
+    let h = `<h3>許願卡（點選篩選）</h3>`;
+    for (const key of Object.keys(CAMPAIGNS)) {
+      const C = CAMPAIGNS[key], os = orgs.filter(o => o.camp === key), n = os.reduce((s, o) => s + o.count, 0);
+      const dot = key === "NP" ? "#ffc94a" : "linear-gradient(135deg,#ff3b8d,#3bf2c4,#4aa8ff)";
+      h += `<div class="camp" data-camp="${key}"><i style="background:${dot};color:${key === "NP" ? "#ffc94a" : "#5ff2c9"}"></i>${esc(C.short)}<em>${n}</em></div>`;
+      if (os.length > 1) os.forEach(o => { h += `<div class="org" data-key="${esc(o.key)}"><i style="color:${o.color};background:${o.color}"></i><span title="${esc(o.name)}">${esc(o.name)}</span><em>${o.count}</em></div>`; });
+    }
+    h += `<h3 style="margin-top:14px">❄ 活動雪花（網路上沒有逐張卡）</h3>`;
+    FLAKES.forEach((f, i) => { h += `<div class="flakeRow" data-flake="${i}"><span>❄ ${esc(f.name)}</span><b>${esc(f.label)}</b></div>`; });
+    legend.innerHTML = h;
+    legend.querySelectorAll(".org").forEach(el => el.onclick = e => {
+      const o = orgMap.get(el.dataset.key);
+      if (e.shiftKey || e.metaKey || e.ctrlKey) o.on = !o.on;
+      else { const solo = orgs.every(x => x === o ? x.on : !x.on); orgs.forEach(x => x.on = solo ? true : x === o); }
+      refreshLegend(); applyFilter();
+    });
+    legend.querySelectorAll(".camp").forEach(el => el.onclick = () => {
+      const k = el.dataset.camp, mine = orgs.filter(o => o.camp === k);
+      const solo = orgs.every(o => (o.camp === k) === o.on);
+      orgs.forEach(o => o.on = solo ? true : o.camp === k);
+      refreshLegend(); applyFilter();
+    });
+    legend.querySelectorAll(".flakeRow").forEach(el => el.onclick = () => openFlake(FLAKES[+el.dataset.flake]));
+  }
+  function refreshLegend() {
+    legend.querySelectorAll(".org").forEach(el => el.classList.toggle("off", !orgMap.get(el.dataset.key).on));
+    legend.querySelectorAll(".camp").forEach(el => el.classList.toggle("off", !orgs.some(o => o.camp === el.dataset.camp && o.on)));
+  }
+  buildLegend();
+  const q = $("q");
+  q.addEventListener("input", applyFilter);
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { const l = visibleList(); if (l.length) { openCard(l[0]); faceAngle(l[0].ta); } } });
+  function applyFilter() {
+    const s = q.value.trim().toLowerCase();
+    cards.forEach(c => { c.visible = c.o.on && (!s || (c.id + c.org + c.nick + c.gift + CAMPAIGNS[c.camp].name).toLowerCase().includes(s)); });
+  }
+  $("legendToggle").onclick = () => legend.classList.toggle("open");
+
+  let autoScattered = false, scatterAt = 0, handScatter = false;
+  function setGathered(v, how) { gathered = v; if (!v) { autoScattered = how === "speed"; handScatter = how === "hand"; scatterAt = performance.now(); } else { autoScattered = handScatter = false; } }
+  addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === "Escape") { closePanels(); closeGB(); }
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === " ") { e.preventDefault(); setGathered(!gathered, "key"); }
+  });
+
+  const toastEl = $("toast"); let toastT;
+  function toast(msg, ms = 4200) { toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), ms); }
+
+  // ================= guestbook (star) =================
+  const gb = $("gb");
+  let blessings = [];          // {id,name,msg,ts}
+  let db = null, me = null, isOwner = false, dbReady = false;
+  function openGB() { gb.classList.add("show"); renderGB(); setTimeout(() => $("gbMsg").focus(), 50); if (!dbReady) $("gbErr").textContent = !mode && dbTried ? notConnectedMsg() : "正在連線留言資料庫…"; }
+  function closeGB() { gb.classList.remove("show"); }
+  gb.querySelector(".close").onclick = closeGB;
+  gb.addEventListener("pointerdown", e => { if (e.target === gb) closeGB(); });
+  $("starBtn").onclick = openGB;
+  $("gbMsg").addEventListener("input", () => $("gbCount").textContent = `${$("gbMsg").value.length} / 40`);
+
+  const BAD_WORDS = /(line|加賴|賴我|加我|私訊|私聊|密我|匯款|轉帳|帳號|帳戶|戶頭|投資|貸款|借錢|中獎|領獎|抽獎|代購|優惠碼|折扣碼|賺錢|兼職|飆股|股票|虛擬幣|加密貨幣|usdt|加群|群組|telegram|tg號|wechat|微信|whatsapp|ig帳|fb帳|點擊|連結|網址|下載|博弈|娛樂城)/i;
+  function badReason(s) {
+    const t = s.replace(/\s+/g, "").toLowerCase()
+      .replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
+      .replace(/[ａ-ｚ]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+    if (/https?|www|\.(com|tw|net|org|cc|io|ly|me|app|link|xyz|top)|@|：\/\/|:\/\//.test(t)) return "祝福裡不能有網址或 Email。";
+    if ((t.match(/[0-9]/g) || []).length >= 5) return "祝福裡不能有電話、帳號這類數字。";
+    if ((t.match(/[零〇一二三四五六七八九壹貳參肆伍陸柒捌玖]/g) || []).length >= 7) return "祝福裡不能有電話、帳號這類數字。";
+    if (BAD_WORDS.test(t)) return "祝福裡不能有聯絡方式或金錢、投資相關字詞。";
+    return null;
+  }
+  const who = b => (b.name || "一位聖誕老人") + (b.age ? `（${b.age} 歲）` : "");
+  const clean = b => b && typeof b.msg === "string" && b.msg.trim() && !badReason(b.msg) && !badReason(b.name || "");
+
+  function renderGB() {
+    const list = $("gbList");
+    const shown = blessings.filter(clean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    if (!shown.length) { list.innerHTML = `<div class="dim" style="text-align:center">還沒有祝福，當第一個點亮星星的人吧 ✨</div>`; return; }
+    list.innerHTML = "";
+    shown.forEach(b => {
+      const el = document.createElement("div"); el.className = "bl";
+      const p = document.createElement("p"); p.textContent = b.msg; el.appendChild(p);
+      const s = document.createElement("small"); s.textContent = "— " + who(b) + (b.id === me ? "（你）" : ""); el.appendChild(s);
+      if (isOwner && mode === "claude") {
+        const d = document.createElement("button"); d.className = "del"; d.textContent = "刪除"; d.title = "管理者刪除";
+        d.onclick = async () => { try { await db.collection("blessings").doc(b.id).delete(); } catch (err) { toast("刪除失敗：" + (err && err.message || err)); } };
+        el.appendChild(d);
+      }
+      list.appendChild(el);
+    });
+    const mine = blessings.find(b => b.id === me);
+    if (mine && !$("gbMsg").value) { $("gbName").value = mine.name || ""; $("gbAge").value = mine.age || ""; $("gbMsg").value = mine.msg; $("gbCount").textContent = `${mine.msg.length} / 40`; $("gbSend").textContent = "更新我的祝福 ✨"; }
+  }
+  $("gbForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("gbName").value.trim().slice(0, 10), msg = $("gbMsg").value.trim().slice(0, 40);
+    const ageRaw = $("gbAge").value.trim(), age = ageRaw ? parseInt(ageRaw, 10) : null;
+    const err = $("gbErr");
+    if (!msg) { err.textContent = "請先寫一句祝福。"; return; }
+    const r = badReason(msg) || badReason(name);
+    if (r) { err.textContent = r; return; }
+    if (ageRaw && !(age >= 1 && age <= 120)) { err.textContent = "年齡請填 1 到 120 之間的數字。"; return; }
+    if (!mode || !me) { err.textContent = dbTried ? notConnectedMsg() : "正在連線留言資料庫，請稍等一下再送出。"; return; }
+    $("gbSend").disabled = true; err.textContent = "";
+    try {
+      await saveBlessing(name, age, msg);
+      err.textContent = ""; toast("你的祝福已經掛上星星了 ⭐"); closeGB();
+      queueFirst(me);
+    } catch (ex) { err.textContent = "送出失敗：" + (ex && ex.message || "請稍後再試"); }
+    $("gbSend").disabled = false;
+  });
+
+  // ===== where blessings are stored =====
+  // On Claude's page: the artifact database. On your own site (GitHub Pages…): a Google Sheet via Apps Script.
+  // 👉 Paste your Apps Script web-app URL between the quotes (see 留言板設定教學).
+  const SHEET_API= "https://script.google.com/macros/s/AKfycbxhvnipAOh887OqewrRmXshcjfIO0rXT4nVji0wU8WZ2zC_O_kiY_sN86gKfkN0zkck/exec";
+  let mode = null, dbTried = false;   // mode: "claude" | "sheet" | null
+  function setBlessings(arr) { blessings = arr; dbReady = true; rebuildQueue(); if (gb.classList.contains("show")) { $("gbErr").textContent = ""; renderGB(); } }
+  const normAge = a => { const n = Number(a); return Number.isInteger(n) && n > 0 && n <= 120 ? n : null; };
+  async function waitForClaude(ms) {
+    const end = performance.now() + ms;
+    while (performance.now() < end) { if (window.claude && window.claude.use) return true; await new Promise(r => setTimeout(r, 150)); }
+    return false;
+  }
+  async function connectClaude() {
+    const [d, u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!d) return false;
+    db = d; mode = "claude";
+    if (u) { try { me = await u.id(); } catch (_) {} try { isOwner = !!(await u.isOwner()); } catch (_) {} }
+    const timer = setTimeout(() => { if (!dbReady) $("gbErr").textContent = "留言資料庫連線較慢，請稍後再開。"; }, 10000);
+    db.collection("blessings").onSnapshot(snap => {
+      clearTimeout(timer);
+      const arr = []; const docs = snap && (snap.docs || snap) || [];
+      docs.forEach(doc => { const data = typeof doc.data === "function" ? doc.data() : (doc.data || doc); arr.push({ id: doc.id || data.id, name: data.name || "", age: normAge(data.age), msg: data.msg || "", ts: data.ts || 0 }); });
+      setBlessings(arr);
+    }, ex => { clearTimeout(timer); $("gbErr").textContent = "讀取祝福失敗：" + (ex && ex.message || ex); });
+    return true;
+  }
+  async function sheetLoad() {
+    try {
+      const r = await fetch(SHEET_API + (SHEET_API.includes("?") ? "&" : "?") + "t=" + Date.now());
+      const arr = await r.json();
+      if (Array.isArray(arr)) setBlessings(arr.map(x => ({ id: String(x.id), name: String(x.name || "").slice(0, 10), age: normAge(x.age), msg: String(x.msg || "").slice(0, 40), ts: Number(x.ts) || 0 })));
+    } catch (e) { if (!dbReady) $("gbErr").textContent = "讀取祝福失敗，請稍後再試。"; }
+  }
+  function visitorId() {
+    try { let v = localStorage.getItem("xmasTreeVisitor"); if (!v) { v = "v" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("xmasTreeVisitor", v); } return v; }
+    catch (_) { return "v" + Math.random().toString(36).slice(2); }
+  }
+  async function saveBlessing(name, age, msg) {
+    if (mode === "claude") return db.collection("blessings").doc(me).set({ name, age: age || null, msg, ts: Date.now() });
+    if (mode === "sheet") {
+      const r = await fetch(SHEET_API, { method: "POST", body: JSON.stringify({ id: me, name, age: age || "", msg }) });
+      const j = await r.json().catch(() => ({ ok: true }));
+      if (j && j.ok === false) throw new Error(j.error || "送出失敗");
+      await sheetLoad(); return;
+    }
+    throw new Error("沒有連上留言資料庫");
+  }
+  (async () => {
+    try {
+      if (await waitForClaude(4000) && await connectClaude()) { dbTried = true; return; }
+    } catch (_) {}
+    if (SHEET_API && /^https:\/\//.test(SHEET_API)) {
+      mode = "sheet"; me = visitorId(); await sheetLoad(); setInterval(sheetLoad, 30000);
+    }
+    dbTried = true;
+    if (!mode && gb.classList.contains("show")) $("gbErr").textContent = notConnectedMsg();
+  })();
+  function notConnectedMsg() { return "留言板還沒接上資料庫（網站管理者請依照「留言板設定教學」貼上 Google 試算表網址）。現在只能看、不能留言。"; }
+
+  // ---- blessing marquee: two rows, each blessing its own rainbow colour ----
+  const RAINBOW = ["#ff5fa2", "#ff9a5f", "#ffd86b", "#8dff7a", "#5ff2c9", "#6bb8ff", "#b98bff"];
+  let mqKey = "";
+  function rebuildQueue() {
+    const good = blessings.filter(clean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const key = good.map(b => b.id + b.ts).join(",");
+    if (key === mqKey) return; mqKey = key;
+    const rows = [[], []];
+    if (!good.length) rows[0].push({ msg: "點樹頂的星星，寫下第一句祝福給孩子們 ⭐", name: "", c: 0 });
+    good.forEach((b, i) => rows[i % 2].push({ msg: b.msg, name: who(b), c: i }));
+    [$("mq1"), $("mq2")].forEach((box, r) => {
+      const track = box.querySelector(".track"); track.innerHTML = ""; track.style.animation = "none";
+      const items = rows[r]; box.style.display = items.length ? "" : "none"; if (!items.length) return;
+      const make = () => items.forEach(it => {
+        const s = document.createElement("span"); s.className = "item"; s.style.color = RAINBOW[it.c % RAINBOW.length];
+        s.textContent = it.msg;
+        if (it.name) { const sm = document.createElement("small"); sm.textContent = "— " + it.name; s.appendChild(sm); }
+        track.appendChild(s);
+      });
+      make();
+      // repeat until the track is at least twice the box, so the loop is seamless
+      let guard = 0; while (track.scrollWidth < box.clientWidth * 1.2 && guard++ < 20) make();
+      const half = track.innerHTML; track.innerHTML = half + half;
+      const w = track.scrollWidth / 2;
+      track.style.animation = `${r ? "mqR" : "mqL"} ${Math.max(18, w / 55)}s linear infinite`;
+    });
+  }
+  function queueFirst() {}
+  addEventListener("resize", () => { mqKey = ""; rebuildQueue(); });
+
+  function wrap(text, max) { const out = []; let line = ""; for (const ch of text) { line += ch; if (line.length >= max) { out.push(line); line = ""; } } if (line) out.push(line); return out.slice(0, 3); }
+
+  // ================= data sources =================
+  const search = n => `https://www.google.com/search?q=${encodeURIComponent(n + " 官網")}`;
+  const SRC = [
+    { title: "等家寶寶 2026聖誕傳情", url: "https://home4baby.org.tw/Baby/ChristmasGift/SmallGift",
+      people: [["主辦", "社團法人中華民國等家寶寶社會福利協會", "https://home4baby.org.tw/"]],
+      orgs: () => orgs.filter(o => o.camp === "HB").map(o => o.name) },
+    { title: "耐斯王子大飯店 第20屆聖誕心願卡", url: "https://www.niceprincehotel.com.tw/news-detail/936",
+      people: [["主辦", "耐斯王子大飯店", "https://www.niceprincehotel.com.tw/"], ["合作", "嘉義家扶中心（家扶基金會）", "https://www.ccf.org.tw/"], ["合作", "台灣世界展望會", "https://www.worldvision.org.tw/"]] },
+    { title: "雲林心願樹", url: FLAKES[0].url, people: [["主辦", "樂活產業發展協會", null], ["主辦", "虎尾非營利幼兒園", null], ["受助", "雲林家扶中心（家扶基金會）", "https://www.ccf.org.tw/"]] },
+    { title: "2026 朝陽圓夢樹", url: FLAKES[1].url, people: [["主辦", "朝陽科技大學", "https://www.cyut.edu.tw/"], ["主辦", "波錠文教基金會", null], ["受助", "家扶中心（家扶基金會）", "https://www.ccf.org.tw/"]] },
+    { title: "聖誕心願認養計畫", url: FLAKES[2].url, people: [["主辦", "YODEE 優迪", "https://www.yodee.com.tw/"], ["主辦", "中華民國快樂學習協會", null]] },
+    { title: "一書一希望・滿載小夢想", url: FLAKES[3].url, people: [["主辦", "台灣世界展望會", "https://www.worldvision.org.tw/"], ["合作", "誠品書店", "https://www.eslite.com/"]] },
+  ];
+  function buildSources() {
+    let h = "";
+    SRC.forEach(s => {
+      h += `<div class="sec"><h4><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)} ↗</a></h4>`;
+      s.people.forEach(([k, n, u]) => { h += `<div class="li"><span><span class="k">${k}</span>${esc(n)}</span><a href="${u || search(n)}" target="_blank" rel="noopener">${u ? "官方網站 ↗" : "搜尋官網 ↗"}</a></div>`; });
+      if (s.orgs) { h += `<div class="li" style="color:var(--dim);font-size:12px;margin-top:6px">參與的 ${s.orgs().length} 個安置機構</div>`;
+        s.orgs().forEach(n => { h += `<div class="li"><span>${esc(n)}</span><a href="${search(n)}" target="_blank" rel="noopener">搜尋官網 ↗</a></div>`; }); }
+      h += `</div>`;
+    });
+    $("srcList").innerHTML = h;
+  }
+  const srcEl = $("src");
+  $("srcBtn").onclick = () => srcEl.classList.add("show");
+  srcEl.querySelector(".close").onclick = () => srcEl.classList.remove("show");
+  srcEl.addEventListener("pointerdown", e => { if (e.target === srcEl) srcEl.classList.remove("show"); });
+
+  // ================= snow ground · snowmen · gift boxes =================
+  const COL = 6;                       // px per height column
+  let ground = new Float32Array(Math.ceil(4000 / COL));
+  const snowmen = [], gifts = [], falling = [];
+  let melting = 0, lastGift = performance.now() - 15000, lastMan = 0;
+  const GIFT_COLORS = [["#ff4d6d", "#ffd86b"], ["#3bb4ff", "#ffffff"], ["#7dff5a", "#ff4d6d"], ["#b86bff", "#ffd86b"], ["#ffb13b", "#3b6bff"], ["#ff8ad8", "#ffffff"], ["#2fd4a8", "#ff4d6d"], ["#ffe066", "#e0313b"]];
+  const SCARF = ["#ff4d6d", "#3bb4ff", "#7dff5a", "#ffb13b", "#b86bff", "#ff8ad8"];
+  function groundAt(x) { const i = clamp(Math.floor(x / COL), 0, ground.length - 1); return ground[i] * (1 - melting); }
+  function deposit(x, s) {
+    if (melting > 0) return;
+    const i = Math.floor(x / COL), amt = 0.55 + s * 0.35;
+    for (let k = -3; k <= 3; k++) { const j = i + k; if (j >= 0 && j < ground.length) ground[j] = Math.min(ground[j] + amt * (1 - Math.abs(k) / 4), 120); }
+  }
+  function avgGround() { const n = Math.ceil(W / COL); let s = 0; for (let i = 0; i < n; i++) s += ground[i]; return s / n; }
+  function freeX(w) {
+    for (let tries = 0; tries < 20; tries++) {
+      const x = 40 + Math.random() * (W - 80);
+      const tb = document.querySelector(".toolbar").getBoundingClientRect();
+      if (x > tb.left - w && x < tb.right + w) continue;          // keep clear of the bottom toolbar
+      if (x > W - 130) continue;                                    // and the 資料來源 button
+      if (![...snowmen, ...gifts].some(o => Math.abs(o.x - x) < (o.w + w) * 0.6)) return x;
+    }
+    return 40 + Math.random() * Math.max(60, W * 0.3 - 80);
+  }
+  function drawGround(dt, time) {
+    const now = performance.now();
+    ctx.globalCompositeOperation = "source-over";
+    // relax the snow surface so it piles into soft drifts
+    const n = Math.min(ground.length, Math.ceil(W / COL) + 2);
+    for (let i = 1; i < n - 1; i++) ground[i] += (ground[i - 1] + ground[i + 1] - 2 * ground[i]) * 0.02;
+
+    // a gift box falls every 20 s
+    if (!melting && gifts.length + falling.length < 7 && now - lastGift > 20000) {
+      lastGift = now; const sz = 13 + Math.random() * 15, c = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
+      falling.push({ x: freeX(sz), y: -60, w: sz * (0.9 + Math.random() * 0.5), h: sz, c, rot: (Math.random() - .5) * .6, vr: (Math.random() - .5) * 1.5 });
+    }
+    // snowmen appear once there is enough snow
+    const avg = avgGround();
+    if (!melting && snowmen.length < 7 && avg > 8 && now - lastMan > 14000) {
+      lastMan = now; const s = 0.4 + Math.random() * 0.4;
+      snowmen.push({ x: freeX(46 * s), s, w: 46 * s, grow: 0, scarf: SCARF[Math.floor(Math.random() * SCARF.length)], hat: Math.random() < 0.55, tilt: (Math.random() - .5) * .12 });
+    }
+    // "full" → melt everything and start over
+    if (!melting && snowmen.length >= 7 && gifts.length >= 7) melting = 0.0001;
+    if (melting) {
+      melting = Math.min(1, melting + dt / 6);
+      if (melting >= 1) { ground.fill(0); snowmen.length = 0; gifts.length = 0; falling.length = 0; melting = 0; lastGift = now - 12000; lastMan = now; }
+    }
+    const fade = 1 - melting;
+
+    // falling gifts
+    for (let i = falling.length - 1; i >= 0; i--) {
+      const g = falling[i]; g.y += 120 * dt; g.rot += g.vr * dt;
+      const floor = H - groundAt(g.x) - g.h * 0.42;
+      if (g.y >= floor) { g.y = floor; g.rot *= 0.3; gifts.push(g); falling.splice(i, 1); continue; }
+      drawGift(g, 1);
+    }
+    // sitting gifts sink a little as snow builds
+    gifts.forEach(g => { g.y = H - groundAt(g.x) - g.h * 0.42; drawGift(g, fade, melting); });
+    // snowmen
+    snowmen.forEach(sm => { sm.grow = Math.min(1, sm.grow + dt * 0.8); drawSnowman(sm, fade, time); });
+
+    // snow surface
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let i = 0; i <= n; i++) ctx.lineTo(i * COL, H - ground[Math.min(i, ground.length - 1)] * fade);
+    ctx.lineTo(W, H); ctx.closePath();
+    const sg = ctx.createLinearGradient(0, H - 120, 0, H);
+    sg.addColorStop(0, "#f4f9ff"); sg.addColorStop(1, "#b9cff0");
+    ctx.fillStyle = sg; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
+    // a few glints
+    for (let i = 0; i < n; i += 9) { const h = ground[i] * fade; if (h < 4) continue; const tw = 0.5 + 0.5 * Math.sin(time * 3 + i); ctx.fillStyle = `rgba(255,255,255,${0.7 * tw})`; ctx.fillRect(i * COL + 2, H - h + 4 + (i % 5), 1.5, 1.5); }
+  }
+  function drawGift(g, a, melt = 0) {
+    const w = g.w * (1 - melt * 0.6), h = g.h * (1 - melt * 0.6);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(g.x, g.y + melt * g.h * 0.4); ctx.rotate(g.rot);
+    ctx.fillStyle = g.c[0]; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-w / 2, h * 0.05, w, h * 0.45);
+    ctx.fillStyle = g.c[0]; ctx.fillRect(-w / 2 - 3, -h / 2 - 5, w + 6, 8);           // lid
+    ctx.fillStyle = g.c[1]; ctx.fillRect(-w * 0.09, -h / 2 - 5, w * 0.18, h + 5);     // ribbon
+    ctx.beginPath(); ctx.ellipse(-w * 0.17, -h / 2 - 8, w * 0.17, h * 0.12, -0.5, 0, 6.29); ctx.ellipse(w * 0.17, -h / 2 - 8, w * 0.17, h * 0.12, 0.5, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+  function drawSnowman(sm, a, time) {
+    const s = sm.s * (0.2 + 0.8 * sm.grow) * (1 - melting * 0.7), base = H - groundAt(sm.x) + 10 * s;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(sm.x, base + melting * 30 * sm.s); ctx.rotate(sm.tilt);
+    const ball = (y, r) => { const g = ctx.createRadialGradient(-r * .3, y - r * .3, r * .1, 0, y, r); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#c6d8f2"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, y, r, 0, 6.29); ctx.fill(); };
+    // two-ball snowman: body + head
+    const r1 = 24 * s, r2 = 15 * s, y1 = -r1, y2 = y1 - r1 - r2 * .65;
+    ball(y1, r1); ball(y2, r2);
+    ctx.fillStyle = sm.scarf; ctx.fillRect(-r2 * 1.05, y2 + r2 * .62, r2 * 2.1, 4.5 * s); ctx.fillRect(r2 * .3, y2 + r2 * .62, 4.5 * s, 13 * s);
+    ctx.fillStyle = "#222"; [y1 - r1 * .45, y1 - r1 * .05, y1 + r1 * .35].forEach(y => { ctx.beginPath(); ctx.arc(0, y, 2.2 * s, 0, 6.29); ctx.fill(); });
+    ctx.beginPath(); ctx.arc(-r2 * .35, y2 - r2 * .15, 1.9 * s, 0, 6.29); ctx.arc(r2 * .35, y2 - r2 * .15, 1.9 * s, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ff8a2a"; ctx.beginPath(); ctx.moveTo(0, y2 + r2 * .05); ctx.lineTo(r2 * .95, y2 + r2 * .15); ctx.lineTo(0, y2 + r2 * .3); ctx.fill();
+    if (sm.hat) { ctx.fillStyle = "#1c1c2a"; ctx.fillRect(-r2 * .95, y2 - r2 * .8, r2 * 1.9, 3.5 * s); ctx.fillRect(-r2 * .6, y2 - r2 * .8 - 13 * s, r2 * 1.2, 13 * s); ctx.fillStyle = sm.scarf; ctx.fillRect(-r2 * .6, y2 - r2 * .8 - 5 * s, r2 * 1.2, 3 * s); }
+    ctx.strokeStyle = "#6b4a2b"; ctx.lineWidth = 2 * s; ctx.lineCap = "round";
+    const wave = Math.sin(time * 2 + sm.x) * 0.15, ay = y1 - r1 * .4;
+    ctx.beginPath(); ctx.moveTo(-r1 * .85, ay); ctx.lineTo(-r1 * 1.7, ay - r1 * (.55 + wave)); ctx.moveTo(r1 * .85, ay); ctx.lineTo(r1 * 1.7, ay - r1 * (.4 - wave)); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ================= camera gestures =================
+  const camVideo = $("camVideo"), camStat = $("camStat"), camBtn = $("camBtn"), camLabel = camBtn.querySelector(".cb1");
+  let camOn = false, landmarker = null, camStream = null, lastHandX = null, fistT = 0, openT = 0, pinchT = 0, pinchArmed = true, pinchCard = null, pinchOff = 0;
+  camBtn.onclick = async () => {
+    if (camOn) { stopCam(); return; }
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-media");
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 320, height: 240 } });
+    } catch (e) {
+      toast("沒辦法開鏡頭：請在瀏覽器允許這個網頁使用鏡頭，再按一次「手勢控制」。", 7000);
+      return;
+    }
+    camVideo.srcObject = camStream; await camVideo.play().catch(() => {});
+    camOn = true; camBtn.classList.add("on"); camLabel.textContent = "✋ 手勢控制中"; camStat.textContent = "載入手勢模型…（再按一次關閉）";
+    try {
+      const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+      const fs = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      landmarker = await vision.HandLandmarker.createFromOptions(fs, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" },
+        runningMode: "VIDEO", numHands: 1 });
+      camStat.textContent = "✋散開・✊聚合・🤏抽卡・揮手旋轉";
+    } catch (e) {
+      camStat.textContent = "手勢模型載入失敗（網路被擋）";
+      toast("鏡頭開了，但手勢模型下載不了，請確認網路後再試一次。", 7000);
+    }
+  };
+  function stopCam() {
+    camOn = false; camBtn.classList.remove("on"); camLabel.textContent = "📷 手勢控制"; camStat.textContent = "點擊開啟・需允許鏡頭";
+    if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; lastHandX = null;
+  }
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  function camTick(now) {
+    if (!camOn || !landmarker || camVideo.readyState < 2) return;
+    const res = landmarker.detectForVideo(camVideo, now);
+    const lm = res && res.landmarks && res.landmarks[0];
+    if (!lm) { lastHandX = null; camStat.textContent = "把手舉到鏡頭前"; releasePinch(6); return; }
+    const palm = dist(lm[0], lm[9]) || 1e-3;
+    const spread = [8, 12, 16, 20].reduce((s, i) => s + dist(lm[i], lm[0]), 0) / 4 / palm;
+    // 🤏 pinch: thumb tip touches index tip while the index finger is still raised (not a fist)
+    const pinchD = dist(lm[4], lm[8]) / palm, indexUp = dist(lm[8], lm[0]) / palm > 0.95;
+    if (pinchD < 0.3 && indexUp) {
+      pinchT++; fistT = openT = 0; pinchOff = 0;
+      if (pinchT === 4 && pinchArmed) { pinchArmed = false; pickFrontCard(); pinchCard = selected; }
+      camStat.textContent = pinchCard ? "🤏 捏著卡片閱讀中・放開就放回去" : "🤏 捏起：抽一張心願卡";
+      lastHandX = 1 - lm[9].x; return;
+    }
+    pinchT = 0; if (pinchD > 0.5) pinchArmed = true;
+    releasePinch(1);
+    if (spread < 1.15) { fistT += 1; openT = 0; } else if (spread > 1.6) { openT += 1; fistT = 0; } else { fistT = openT = 0; }
+    if (fistT === 6 && !gathered) setGathered(true);
+    if (openT === 6 && gathered) setGathered(false, "hand");
+    const hx = 1 - lm[9].x; // mirrored
+    if (lastHandX !== null) { const dx = hx - lastHandX; if (Math.abs(dx) > 0.004) { velY = clamp(velY * 0.5 + dx * 1.6, -0.45, 0.45); targetRot = null; } }
+    lastHandX = hx;
+    camStat.textContent = spread < 1.15 ? "✊ 握拳：聚合" : spread > 1.6 ? "✋ 張開：散開" : "👋 揮手旋轉・🤏 捏起抽卡";
+  }
+  // the held card goes back onto the tree once the pinch has been let go for a few frames
+  function releasePinch(step) {
+    if (!pinchCard) return;
+    pinchOff += step;
+    if (pinchOff >= 6) { if (selected === pinchCard) closePanels(); pinchCard = null; pinchOff = 0; }
+  }
+  // pick a random card from the ones currently facing the viewer
+  function pickFrontCard() {
+    let pool = cards.filter(c => c.visible && (!gathered || Math.sin(c.ta + rotY) < -0.55));
+    if (!pool.length) pool = cards.filter(c => c.visible);
+    if (!pool.length) return;
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    velY = 0; openCard(c); faceAngle(c.ta);
+  }
+
+  // ================= render =================
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const stormEl = $("storm");
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; const time = now / 1000;
+    if (camOn) { try { camTick(now); } catch (_) {} }
+
+    // camera rotation
+    if (targetRot !== null) { rotY += (targetRot - rotY) * Math.min(1, dt * 5); if (Math.abs(targetRot - rotY) < 0.002) targetRot = null; }
+    else if (!dragging) { rotY += velY; velY *= Math.pow(0.94, dt * 60); if (autoSpin && Math.abs(velY) < 0.002 && !selected) rotY += dt * 0.18; }
+    const inst = (rotY - lastRot) / Math.max(dt, 1e-3); lastRot = rotY;
+    omega += (inst - omega) * Math.min(1, dt * 8);                    // rad/s, smoothed
+    const stormTarget = clamp((Math.abs(omega) - 2.2) / 6, 0, 1);
+    storm += (stormTarget - storm) * Math.min(1, dt * (stormTarget > storm ? 3 : 1.2));
+    const dir = Math.sign(omega) || 1;
+    // swipe very fast → bulbs fly apart; once it calms down they gather back
+    if (Math.abs(omega) > 7.5 && gathered) setGathered(false, "speed");
+    if (!gathered && autoScattered && !dragging && Math.abs(omega) < 0.9 && now - scatterAt > 2200) setGathered(true);
+    stormEl.style.opacity = storm > 0.35 ? Math.min(1, (storm - .35) * 3) : 0;
+
+    morph += ((gathered ? 1 : 0) - morph) * Math.min(1, dt * 2.2);
+    const m = ease(clamp(morph, 0, 1));
+
+    // background (trails during storm)
+    const trail = 1 - 0.72 * storm;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = trail;
+    const g = ctx.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    g.addColorStop(0, "#141a3a"); g.addColorStop(0.55, "#080a1c"); g.addColorStop(1, "#03040b");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    for (const f of snow) {
+      f.y += f.v * (1 + storm * 3) * dt * 60; f.w += (0.01 + storm * 0.05) * dt * 60;
+      const px = (f.x + Math.sin(f.w) * (0.01 + storm * 0.04)) * W, py = f.y * H;
+      if (py >= H - groundAt(px)) { deposit(px, f.s); f.y = -0.02 - Math.random() * 0.1; f.x = Math.random(); continue; }
+      ctx.beginPath(); ctx.arc(px, py, f.s, 0, 6.28); ctx.fill();
+    }
+
+    // tornado transform of a tree point (polar a,r at height t)
+    function swirl(a, r, y, t) {
+      if (storm < 0.002) return [Math.cos(a) * r, y, Math.sin(a) * r];
+      const back = Math.sin(a + rotY);                          // >0: far side of the tree
+      const w = storm * (0.25 + 0.75 * clamp((back + 0.3) / 1.3, 0, 1));
+      const funnel = 70 + 360 * (1 - t);                        // tornado: wide at top, narrow at bottom
+      const rr = r + (funnel * (0.6 + 0.4 * Math.sin(time * 3 + t * 9)) - r) * w;
+      const aa = a - dir * w * (1.2 + 3.2 * (1 - t)) - dir * storm * time * 0.0;
+      const yy = y - w * (60 + 140 * (1 - t)) * (0.5 + 0.5 * Math.sin(time * 2.2 + a * 3));
+      return [Math.cos(aa) * rr, yy, Math.sin(aa) * rr];
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+    hits = [];
+
+    if (m > 0.02) {
+      for (const p of dust) {
+        const [x, y, z] = swirl(p.a, p.r, p.y, p.t); const P = project(x, y, z);
+        const tw = 0.5 + 0.5 * Math.sin(time * 2 + p.p);
+        ctx.fillStyle = `rgba(90,255,190,${(0.16 + storm * .2) * m * tw * clamp(P.d, .3, 1.4)})`;
+        ctx.fillRect(P.sx, P.sy, 1.6 * P.d, 1.6 * P.d);
+      }
+      ctx.lineWidth = 2;
+      let prev = null;
+      for (const rb of ribbon) {
+        const [x, y, z] = swirl(rb.a, rb.r, rb.y, rb.t); const P = project(x, y, z);
+        if (prev) {
+          const front = clamp(0.35 - (P.z + prev.z) / 2 / 600, 0.08, 0.7);
+          ctx.strokeStyle = `rgba(255,216,107,${front * m * (0.6 + 0.4 * Math.sin(time * 3 - rb.t * 40))})`;
+          ctx.beginPath(); ctx.moveTo(prev.sx, prev.sy); ctx.lineTo(P.sx, P.sy); ctx.stroke();
+        }
+        prev = P;
+      }
+      const T = project(0, BASE_Y + 30, 0);
+      ctx.fillStyle = `rgba(255,140,60,${0.22 * m})`; ctx.beginPath(); ctx.ellipse(T.sx, T.sy, 36 * T.d, 22 * T.d, 0, 0, 6.28); ctx.fill();
+    }
+
+    // bulbs
+    const list = [];
+    for (const c of cards) {
+      const [tx, ty, tz] = swirl(c.ta, c.tr, c.ty, c.t);
+      const x = c.gx + (tx - c.gx) * m, z = c.gz + (tz - c.gz) * m;
+      const y = c.gy + (ty - c.gy) * m + Math.sin(time * 0.6 + c.phase) * 14 * (1 - m);
+      const P = project(x, y, z);
+      list.push({ c, sx: P.sx, sy: P.sy, z: P.z, r: 4.2 * P.d });
+    }
+    list.sort((a, b) => b.z - a.z);
+    const searching = !!q.value.trim();
+    for (const o of list) {
+      const c = o.c, tw = 0.75 + 0.25 * Math.sin(time * 2.4 + c.phase);
+      const isSel = c === selected, isHov = hovered && hovered.ref === c;
+      let r = o.r * (isSel || isHov ? 1.9 : 1) * (c.visible && searching ? 1.35 : 1);
+      ctx.globalAlpha = (c.visible ? 1 : 0.06) * tw;
+      const S = r * 7.2; ctx.drawImage(sprite(c.color), o.sx - S / 2, o.sy - S / 2, S, S);
+      ctx.globalAlpha = 1;
+      if (isSel) { ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o.sx, o.sy, r + 6 + Math.sin(time * 5) * 2, 0, 6.28); ctx.stroke(); }
+      if (c.visible) hits.push({ kind: "card", ref: c, sx: o.sx, sy: o.sy, z: o.z, r: Math.max(r * 1.6, 7), pri: 1 });
+    }
+
+    // snowflakes (campaigns without per-card lists)
+    for (const f of FLAKES) {
+      const a = f.a + time * 0.05;
+      const bob = Math.sin(time * 0.8 + f.a * 3) * 14;
+      const R = f.r * (0.6 + 0.4 * m) + storm * 80;
+      const P = project(Math.cos(a) * R, f.y + bob - storm * 40, Math.sin(a) * R);
+      const s = f.size * P.d, sel = selected === f, hov = hovered && hovered.ref === f;
+      drawFlake(P.sx, P.sy, s * (sel || hov ? 1.25 : 1), time * 0.3 + f.a, P.z);
+      hits.push({ kind: "flake", ref: f, sx: P.sx, sy: P.sy, z: P.z, r: Math.max(s * 1.4, 16), pri: 2 });
+    }
+
+    // star
+    const S = project(0, TOP_Y - storm * 60, 0);
+    if (m > 0.02 || true) {
+      const sr = 28 * S.d * (1 + 0.06 * Math.sin(time * 3)) * (0.5 + 0.5 * m);
+      const sg = ctx.createRadialGradient(S.sx, S.sy, 0, S.sx, S.sy, sr * 4);
+      sg.addColorStop(0, "rgba(255,230,140,.75)"); sg.addColorStop(1, "rgba(255,200,80,0)");
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(S.sx, S.sy, sr * 4, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "rgba(255,236,160,1)"; ctx.beginPath();
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5 + time * 0.3, rr = k % 2 ? sr * 0.42 : sr; ctx.lineTo(S.sx + Math.cos(a) * rr, S.sy + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+      hits.push({ kind: "star", ref: "star", sx: S.sx, sy: S.sy, z: -9999, r: Math.max(sr * 1.6, 22), pri: 3 });
+    }
+
+    drawGround(dt, time);
+
+    ctx.globalCompositeOperation = "source-over";
+    if (hovered && !dragging) { const h = hits.find(x => x.ref === hovered.ref); if (h) { tip.style.left = Math.min(h.sx + 14, W - tip.offsetWidth - 8) + "px"; tip.style.top = (h.sy - 34) + "px"; } }
+    requestAnimationFrame(frame);
+  }
+
+  function drawFlake(x, y, s, rot, z) {
+    const alpha = clamp(1 - z / 900, 0.35, 1);
+    const gl = ctx.createRadialGradient(x, y, 0, x, y, s * 1.6);
+    gl.addColorStop(0, `rgba(143,211,255,${0.45 * alpha})`); gl.addColorStop(1, "rgba(143,211,255,0)");
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, s * 1.6, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = `rgba(225,245,255,${0.95 * alpha})`; ctx.lineWidth = Math.max(1.2, s * 0.07); ctx.lineCap = "round";
+    for (let k = 0; k < 6; k++) {
+      const a = rot + k * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + ca * s, y + sa * s); ctx.stroke();
+      for (const f of [0.45, 0.72]) {
+        const bx = x + ca * s * f, by = y + sa * s * f, l = s * (f === .45 ? .28 : .2);
+        for (const sgn of [-1, 1]) { const b = a + sgn * 0.75; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(b) * l, by + Math.sin(b) * l); ctx.stroke(); }
+      }
+    }
+  }
+
+  function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  rebuildQueue(); buildSources();
+  morph = 0;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
