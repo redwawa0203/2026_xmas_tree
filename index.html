@@ -130,7 +130,14 @@
   @media (max-width:820px){
     #legend{top:auto;bottom:76px;left:10px;right:10px;width:auto;max-height:46vh}
     .marquee{width:calc(100vw - 40px)}
-    .titleRow{gap:14px}
+    .titleRow{gap:10px}
+    /* phone: title gets its own row, the gesture button always sits on row 2 with a fixed width */
+    .titleRow h1{width:100%}
+    .camBtn{width:232px;min-width:0}
+    .camBtn .cb1,.camBtn .cb2{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .helpBtn{margin-left:0}
+    /* phone: stop iOS from shifting the page after the keyboard closes */
+    html,body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none}
     .stats{display:none}
     footer{bottom:auto;top:12px;right:10px}
     .hint{display:none}
@@ -1782,7 +1789,10 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
   let blessings = [];          // {id,name,msg,ts}
   let db = null, me = null, isOwner = false, dbReady = false;
   function openGB() { gb.classList.add("show"); renderGB(); setTimeout(() => $("gbMsg").focus(), 50); if (!dbReady) $("gbErr").textContent = !mode && dbTried ? notConnectedMsg() : "正在連線留言資料庫…"; }
-  function closeGB() { gb.classList.remove("show"); }
+  function resetScroll() { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (_) {} }
+  function closeGB() { gb.classList.remove("show"); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setTimeout(resetScroll, 60); setTimeout(resetScroll, 400); }
+  document.addEventListener("focusout", () => setTimeout(resetScroll, 120));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(resetScroll, 120));
   gb.querySelector(".close").onclick = closeGB;
   gb.addEventListener("pointerdown", e => { if (e.target === gb) closeGB(); });
   $("starBtn").onclick = openGB;
@@ -1962,6 +1972,10 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
   srcEl.addEventListener("pointerdown", e => { if (e.target === srcEl) srcEl.classList.remove("show"); });
 
   // ================= snow ground · snowmen · gift boxes =================
+  const isPhone = () => matchMedia("(max-width:820px)").matches;
+  const toolbarEl = document.querySelector(".toolbar");
+  let GY = 0;                          // y of the snow floor: bottom of the screen on desktop, top of the toolbar on phones
+  function updateFloor() { GY = H; if (isPhone()) { const r = toolbarEl.getBoundingClientRect(); if (r.top > H * 0.5) GY = r.top - 4; } }
   const COL = 6;                       // px per height column
   let ground = new Float32Array(Math.ceil(4000 / COL));
   const snowmen = [], gifts = [], falling = [];
@@ -1978,12 +1992,14 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
   function freeX(w) {
     for (let tries = 0; tries < 20; tries++) {
       const x = 40 + Math.random() * (W - 80);
-      const tb = document.querySelector(".toolbar").getBoundingClientRect();
-      if (x > tb.left - w && x < tb.right + w) continue;          // keep clear of the bottom toolbar
-      if (x > W - 130) continue;                                    // and the 資料來源 button
+      if (!isPhone()) {
+        const tb = toolbarEl.getBoundingClientRect();
+        if (x > tb.left - w && x < tb.right + w) continue;        // desktop: keep clear of the bottom toolbar
+        if (x > W - 130) continue;                                  // and the 資料來源 button
+      }
       if (![...snowmen, ...gifts].some(o => Math.abs(o.x - x) < (o.w + w) * 0.6)) return x;
     }
-    return 40 + Math.random() * Math.max(60, W * 0.3 - 80);
+    return isPhone() ? 20 + Math.random() * (W - 40) : 40 + Math.random() * Math.max(60, W * 0.3 - 80);
   }
   function drawGround(dt, time) {
     const now = performance.now();
@@ -2015,7 +2031,7 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
     for (let i = falling.length - 1; i >= 0; i--) {
       const g = falling[i]; g.y += (g.type === "gift" ? 62 : 48) * dt; g.rot += g.vr * dt;
       if (camOn && g.type === "gift" && g.autoY && g.y > g.autoY) { transformGift(g); if (g.type === "fire") continue; }
-      const floor = H - groundAt(g.x) - g.h * 0.42;
+      const floor = GY - groundAt(g.x) - g.h * 0.42;
       if (g.y >= floor) { g.y = floor; g.rot *= g.type === "gift" ? 0.3 : 0; g.home = g.x; gifts.push(g); falling.splice(i, 1); continue; }
       drawItem(g, 1);
       hits.push({ kind: "gift", ref: g, sx: g.x, sy: g.y, z: -99999, r: Math.max(g.w, g.h) * 0.9 + 14, pri: 5 });
@@ -2025,14 +2041,14 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
       if ((g.type === "penguin" || g.type === "reindeer") && !melting) {   // penguins and reindeer stroll around where they landed
         g.x += g.dir * (g.type === "penguin" ? 14 : 9) * dt; if (Math.abs(g.x - g.home) > 40 || g.x < 20 || g.x > W - 20) g.dir *= -1;
       }
-      g.y = H - groundAt(g.x) - g.h * 0.42; drawItem(g, fade, melting, time);
+      g.y = GY - groundAt(g.x) - g.h * 0.42; drawItem(g, fade, melting, time);
     });
     // snowmen
     snowmen.forEach(sm => {
       sm.grow = Math.min(1, sm.grow + dt * 0.8);
       if (camOn && !sm.act && sm.grow >= 1 && Math.random() < dt / 6) perform(sm);   // gesture mode: they perform by themselves
       drawSnowman(sm, fade, time);
-      const s = sm.s, top = H - groundAt(sm.x) - 75 * s;
+      const s = sm.s, top = GY - groundAt(sm.x) - 75 * s;
       hits.push({ kind: "snowman", ref: sm, sx: sm.x, sy: top + 35 * s, z: -99998, r: 34 * s + 8, pri: 5 });
     });
     drawFx(dt);
@@ -2040,14 +2056,14 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
     // snow surface
     ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.moveTo(0, H);
-    for (let i = 0; i <= n; i++) ctx.lineTo(i * COL, H - ground[Math.min(i, ground.length - 1)] * fade);
-    ctx.lineTo(W, H); ctx.closePath();
-    const sg = ctx.createLinearGradient(0, H - 120, 0, H);
+    for (let i = 0; i <= n; i++) ctx.lineTo(i * COL, GY - ground[Math.min(i, ground.length - 1)] * fade);
+    ctx.lineTo(W, GY); ctx.lineTo(W, H); ctx.closePath();
+    const sg = ctx.createLinearGradient(0, GY - 120, 0, H);
     sg.addColorStop(0, "#f4f9ff"); sg.addColorStop(1, "#b9cff0");
     ctx.fillStyle = sg; ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
     // a few glints
-    for (let i = 0; i < n; i += 9) { const h = ground[i] * fade; if (h < 4) continue; const tw = 0.5 + 0.5 * Math.sin(time * 3 + i); ctx.fillStyle = `rgba(255,255,255,${0.7 * tw})`; ctx.fillRect(i * COL + 2, H - h + 4 + (i % 5), 1.5, 1.5); }
+    for (let i = 0; i < n; i += 9) { const h = ground[i] * fade; if (h < 4) continue; const tw = 0.5 + 0.5 * Math.sin(time * 3 + i); ctx.fillStyle = `rgba(255,255,255,${0.7 * tw})`; ctx.fillRect(i * COL + 2, GY - h + 4 + (i % 5), 1.5, 1.5); }
   }
   // ---------- gift transformations ----------
   const fx = [];                         // sparks, firework particles, music notes
@@ -2157,7 +2173,7 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
   function perform(sm) {
     let type; do { type = ACTS[Math.floor(Math.random() * ACTS.length)]; } while (type === sm.lastAct && ACTS.length > 1);
     sm.act = { type, t0: performance.now() / 1000, dur: type === "spin" ? 1.4 : type === "jump" ? 1.1 : 2.6 }; sm.lastAct = type;
-    const top = H - groundAt(sm.x) - 80 * sm.s;
+    const top = GY - groundAt(sm.x) - 80 * sm.s;
     if (type === "sing" || type === "wave") for (let k = 0; k < 6; k++) setTimeout(() => fx.push({ note: ["♪", "♫", "♬"][k % 3], x: sm.x + (Math.random() - .3) * 30 * sm.s, y: top, vx: (Math.random() - .5) * 20, vy: -30, g: 0, life: 1.6, max: 1.6, c: ["#ffd86b", "#ff8ad8", "#5ff2c9"][k % 3], s: 14 + Math.random() * 6 }), k * 330);
     if (type === "shiver") puff(sm.x, top + 30 * sm.s, 26, ["#ffffff", "#dff0ff"], 60, 0.9, 120);
   }
@@ -2172,7 +2188,7 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
     ctx.restore();
   }
   function drawSnowman(sm, a, time) {
-    const s = sm.s * (0.2 + 0.8 * sm.grow) * (1 - melting * 0.7), base = H - groundAt(sm.x) + 10 * s;
+    const s = sm.s * (0.2 + 0.8 * sm.grow) * (1 - melting * 0.7), base = GY - groundAt(sm.x) + 10 * s;
     let ox = 0, oy = 0, rot = sm.tilt, sx = 1, armAmp = 0.15, armSpd = 2, hatY = 0, hatRot = 0;
     if (sm.act) {
       const p = (time - sm.act.t0) / sm.act.dur;
@@ -2191,7 +2207,7 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
       }
     }
     ctx.save(); ctx.globalAlpha = a; ctx.translate(sm.x + ox, base + oy + melting * 30 * sm.s); ctx.rotate(rot); ctx.scale(sx, 1);
-    const ball = (y, r) => { const g = ctx.createRadialGradient(-r * .3, y - r * .3, r * .1, 0, y, r); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#c6d8f2"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, y, r, 0, 6.29); ctx.fill(); };
+    const ball = (y, r) => { r = Math.max(r, 0.5); const g = ctx.createRadialGradient(-r * .3, y - r * .3, r * .1, 0, y, r); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#c6d8f2"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, y, r, 0, 6.29); ctx.fill(); };
     // two-ball snowman: body + head
     const r1 = 24 * s, r2 = 15 * s, y1 = -r1, y2 = y1 - r1 - r2 * .65;
     ball(y1, r1); ball(y2, r2);
@@ -2289,6 +2305,7 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; const time = now / 1000;
+    updateFloor();
     if (camOn) { try { camTick(now); } catch (_) {} }
 
     // camera rotation
@@ -2320,7 +2337,7 @@ BR0902 阿尼色弗兒童之家-阿依-玩具車
     for (const f of snow) {
       f.y += f.v * (1 + storm * 3) * dt * 60; f.w += (0.01 + storm * 0.05) * dt * 60;
       const px = (f.x + Math.sin(f.w) * (0.01 + storm * 0.04)) * W, py = f.y * H;
-      if (py >= H - groundAt(px)) { deposit(px, f.s); f.y = -0.02 - Math.random() * 0.1; f.x = Math.random(); continue; }
+      if (py >= GY - groundAt(px)) { deposit(px, f.s); f.y = -0.02 - Math.random() * 0.1; f.x = Math.random(); continue; }
       ctx.beginPath(); ctx.arc(px, py, f.s, 0, 6.28); ctx.fill();
     }
 
